@@ -1,0 +1,941 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>CRAP Design Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=Cairo:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<script>
+/* pick the theme before the page paints: saved choice, else the system setting */
+(function () {
+  var t = null;
+  try { t = localStorage.getItem('crap-lab-theme'); } catch (e) {}
+  if (!t) t = window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', t);
+})();
+</script>
+<style>
+/* ================= THEME TOKENS ================= */
+:root, :root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#0B1020; --bg2:#10173A; --panel:#151E44; --panel2:#1D2758; --line:#2C3874;
+  --text:#F3F5FF; --soft:#AEB6E0; --dim:#737CB4; --ink:#0A0F24; --head:#0E1430; --headText:#F3F5FF;
+  --C:#8B83FF; --R:#22D3EE; --A:#C084FC; --P:#FB923C;
+  --Cbg:rgba(139,131,255,.13); --Rbg:rgba(34,211,238,.11); --Abg:rgba(192,132,252,.12); --Pbg:rgba(251,146,60,.12);
+  --good:#3BE0A1; --bad:#FF6B7A; --warn:#FFD43B;
+  /* the demo web page inside the browser frame */
+  --pg-bg:#111A33; --pg-text:#E5E7EB; --pg-muted:#9CA3AF; --pg-card:#1A2547; --pg-line:#2A3766; --pg-nav:#0D1430;
+  --shadow:0 10px 30px rgba(0,0,0,.35);
+  --grid:rgba(255,255,255,.025);
+}
+:root[data-theme="light"]{
+  color-scheme:light;
+  --bg:#F6F7FB; --bg2:#EEF1F8; --panel:#FFFFFF; --panel2:#F2F4FA; --line:#DCE1EE;
+  --text:#111827; --soft:#4B5563; --dim:#8A93A6; --ink:#F3F5FA; --head:#0F172A; --headText:#FFFFFF;
+  --C:#4F46E5; --R:#0891B2; --A:#9333EA; --P:#EA580C;
+  --Cbg:#EEF0FF; --Rbg:#E6FBFE; --Abg:#F7EEFF; --Pbg:#FFF4EA;
+  --good:#059669; --bad:#DC2626; --warn:#B45309;
+  --pg-bg:#FFFFFF; --pg-text:#1F2937; --pg-muted:#6B7280; --pg-card:#F3F4F6; --pg-line:#E5E7EB; --pg-nav:#F9FAFB;
+  --shadow:0 10px 30px rgba(15,23,42,.10);
+  --grid:rgba(15,23,42,.035);
+}
+:root{
+  --display:'Poppins','Segoe UI',system-ui,sans-serif;
+  --body:'Inter','Segoe UI',system-ui,sans-serif;
+  --arabic:'Cairo','Segoe UI',system-ui,sans-serif;
+  --mono:'JetBrains Mono',ui-monospace,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{font-size:clamp(14px, calc(.5vw + .8vh), 22px)}
+body{margin:0;color:var(--text);font-family:var(--body);line-height:1.45;background-color:var(--bg);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:32px 32px;transition:background-color .3s,color .3s;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--C);outline-offset:3px}
+[hidden]{display:none!important}
+.ar{display:block;direction:rtl;text-align:right;font-family:var(--arabic);font-weight:600;font-size:.88em;line-height:1.65;color:var(--soft);margin-top:3px}
+.ar.c{text-align:center}
+.ar.inl{display:inline;margin:0 0 0 .4em}
+
+/* ================= SCREEN / PRESENTATION ================= */
+.screen{min-height:100vh;min-height:100dvh;max-width:1920px;margin:0 auto;display:flex;flex-direction:column;gap:12px;padding:clamp(10px,1.6vh,18px) clamp(12px,2vw,28px);animation:fade .3s ease both}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+html.pres{font-size:21px}
+html.pres body{overflow:hidden;height:100vh;height:100dvh;background:#04060F}
+html.pres[data-theme="light"] body{background:#C9CEDB}
+html.pres #app{position:fixed;left:50%;top:50%;width:1920px;height:1080px;transform-origin:center center;overflow:hidden;border-radius:6px;box-shadow:0 30px 80px rgba(0,0,0,.45);
+  background-color:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:32px 32px}
+html.pres .screen{height:1080px;min-height:0;max-width:none;padding:22px 34px;gap:14px}
+html.pres .screen > .work, html.pres .screen > .quiz{flex:1;min-height:0}
+html.pres .work > *{min-height:0}
+.slideNav{display:none}
+html.pres .slideNav{display:flex;position:fixed;right:14px;bottom:12px;gap:6px;z-index:5;opacity:.35;transition:opacity .2s}
+html.pres .slideNav:hover{opacity:1}
+.slideNav button{width:38px;height:38px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--text);cursor:pointer;font-size:16px}
+
+/* ================= COMMON UI ================= */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.4em;font-family:var(--display);font-weight:700;font-size:1rem;padding:.45em 1em;border-radius:12px;border:2px solid var(--line);background:var(--panel2);cursor:pointer;transition:transform .12s,border-color .2s,background .2s;line-height:1.1;color:var(--text)}
+.btn:hover{transform:translateY(-2px);border-color:var(--soft)}
+.btn.small{font-size:.88rem;padding:.35em .8em;border-radius:10px}
+.btn.ghost{background:transparent}
+.btn.primary{background:var(--good);border-color:var(--good);color:#04241A}
+:root[data-theme="light"] .btn.primary{color:#fff}
+.btn.on{background:var(--k,var(--C));border-color:var(--k,var(--C));color:#fff}
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.top .crumb{flex:1;min-width:200px}
+.top .crumb small{display:block;color:var(--dim);font-weight:700;font-size:.78rem;letter-spacing:.06em;text-transform:uppercase}
+.top .crumb b{font-family:var(--display);font-size:1.5rem;line-height:1.1;font-weight:800}
+.panel{background:var(--panel);border:1.5px solid var(--line);border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:10px;min-width:0;box-shadow:var(--shadow)}
+.panel h3{margin:0;font-family:var(--display);font-size:1.1rem;line-height:1.15;font-weight:700}
+.panel h3 .ar{display:inline;font-size:.75em;margin-left:.5em;color:var(--dim)}
+.scroll{overflow:auto}
+.seg{display:inline-flex;background:var(--panel2);border:1.5px solid var(--line);border-radius:14px;padding:3px;gap:3px;flex-wrap:wrap}
+.seg button{border:0;background:transparent;padding:.35em .85em;border-radius:10px;font-family:var(--display);font-weight:700;cursor:pointer;color:var(--soft);font-size:.92rem}
+.seg button.on{background:var(--k,var(--text));color:#fff}
+:root[data-theme="dark"] .seg button.on:not([style]){color:var(--bg)}
+.themeBtn{min-width:2.6em}
+
+/* toggle switch */
+.tg{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:14px;border:1.5px solid var(--line);background:var(--panel2);cursor:pointer;text-align:left;font-weight:600;font-size:.92rem;color:var(--text)}
+.tg .sw{width:2.5em;height:1.4em;border-radius:99px;background:var(--line);position:relative;flex:0 0 auto;transition:background .2s}
+.tg .sw::after{content:'';position:absolute;top:.17em;left:.17em;width:1.06em;height:1.06em;border-radius:50%;background:#fff;transition:left .2s;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.tg.on{border-color:var(--k);background:color-mix(in srgb,var(--k) 12%,var(--panel2))}
+.tg.on .sw{background:var(--k)}
+.tg.on .sw::after{left:1.27em}
+.tg .ar{font-size:.8em;margin:0}
+.ctrl{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.rng{display:flex;align-items:center;gap:10px;padding:6px 12px;border-radius:14px;border:1.5px solid var(--line);background:var(--panel2);font-weight:600;font-size:.9rem}
+.rng input{accent-color:var(--k);width:9em}
+.rng b{font-family:var(--mono);min-width:3.4em;text-align:right}
+
+.tip{border-radius:14px;padding:10px 14px;background:var(--panel2);border:1.5px solid var(--line);font-weight:600;min-height:3.2em}
+.tip.good{border-color:var(--good)} .tip.warn{border-color:var(--warn)}
+.tip .ar{color:var(--text);opacity:.85}
+
+/* principle letter badge */
+.L{font-family:var(--display);font-weight:800;color:var(--k);line-height:.9}
+
+/* discover list */
+.disc ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;counter-reset:d}
+.disc li{counter-increment:d;display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-radius:14px;border:1.5px dashed var(--line);color:var(--dim);font-weight:600;font-size:.92rem;transition:all .4s}
+.disc li::before{content:counter(d);flex:0 0 auto;width:1.6em;height:1.6em;border-radius:50%;display:grid;place-items:center;background:var(--panel2);font-family:var(--display);font-weight:800;font-size:.85rem}
+.disc li.lit{color:var(--text);border-style:solid;border-color:var(--good);background:color-mix(in srgb,var(--good) 10%,transparent);animation:pop .5s}
+.disc li.lit::before{content:'✓';background:var(--good);color:#fff}
+.disc li .ar{color:inherit;opacity:.85}
+.disc .prog{font-weight:700;color:var(--soft);font-size:.85rem}
+.disc .prog b{color:var(--good)}
+@keyframes pop{0%{transform:scale(.97)}50%{transform:scale(1.02)}100%{transform:scale(1)}}
+.doneBox{border:1.5px solid var(--good);background:color-mix(in srgb,var(--good) 10%,transparent);border-radius:14px;padding:10px;font-weight:700;display:flex;flex-direction:column;gap:8px}
+
+/* code box */
+.codebox{border:1.5px solid var(--line);border-radius:14px;background:var(--ink);overflow:hidden;display:flex;flex-direction:column}
+.codebox .ch{padding:5px 10px;font-family:var(--mono);font-size:.78rem;color:var(--k,var(--soft));background:color-mix(in srgb,var(--k,var(--line)) 14%,var(--ink));font-weight:700}
+.cbody{padding:8px 0;font-family:var(--mono);font-size:.78rem;line-height:1.6;overflow:auto}
+.ln{display:flex;white-space:pre;padding-right:10px}
+.ln .no{flex:0 0 2.4em;text-align:right;padding-right:.9em;color:var(--dim);user-select:none}
+.cbody i{font-style:normal}
+:root[data-theme="dark"]{--c-sel:#FFC777;--c-pr:#7DCFFF;--c-n:#FF9E64;--c-s:#9ECE6A;--c-c:#5A6399;--c-k:#C792EA}
+:root[data-theme="light"]{--c-sel:#B45309;--c-pr:#0369A1;--c-n:#C2410C;--c-s:#15803D;--c-c:#94A3B8;--c-k:#7C3AED}
+i.sel{color:var(--c-sel)} i.pr{color:var(--c-pr)} i.n{color:var(--c-n)} i.s{color:var(--c-s)} i.c{color:var(--c-c)} i.k{color:var(--c-k)}
+.ln.chg{background:color-mix(in srgb,var(--k,var(--good)) 18%,transparent);box-shadow:inset 3px 0 0 var(--k,var(--good))}
+
+/* browser frame + demo page */
+.browser{border-radius:16px;overflow:hidden;border:1.5px solid var(--line);background:var(--pg-bg);display:flex;flex-direction:column;min-height:0;box-shadow:var(--shadow)}
+.browser .bar{display:flex;align-items:center;gap:6px;background:var(--panel2);padding:7px 12px;font-size:.78rem;color:var(--soft);font-family:var(--mono);border-bottom:1.5px solid var(--line)}
+.browser .bar i{width:10px;height:10px;border-radius:50%;display:inline-block;background:#FF6B7A}
+.browser .bar i:nth-child(2){background:#FFD43B}.browser .bar i:nth-child(3){background:#3BE0A1}
+.browser .bar span{margin-left:8px;background:var(--panel);padding:2px 10px;border-radius:8px;flex:1}
+.pg{flex:1;min-height:0;overflow:auto;background:var(--pg-bg);color:var(--pg-text);font-family:var(--body);position:relative;transition:filter .4s}
+.pg.blur{filter:blur(5px) saturate(.9)}
+.squintMsg{position:absolute;inset:auto 0 16px 0;margin:auto;width:max-content;max-width:90%;background:var(--head);color:var(--headText);padding:8px 16px;border-radius:12px;font-weight:700;z-index:3;text-align:center}
+
+/* ================= HOME ================= */
+.hero{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.hero h1{margin:0;font-family:var(--display);font-weight:800;font-size:clamp(2rem,4vw,3.1rem);line-height:1}
+.hero h1 span{display:inline-flex;gap:.06em}
+.hero h1 span b:nth-child(1){color:var(--C)} .hero h1 span b:nth-child(2){color:var(--R)} .hero h1 span b:nth-child(3){color:var(--A)} .hero h1 span b:nth-child(4){color:var(--P)}
+.hero p{margin:6px 0 0;color:var(--soft);font-weight:600;max-width:52em}
+.tbl{border-radius:20px;overflow:hidden;border:1.5px solid var(--line);background:var(--panel);box-shadow:var(--shadow);display:flex;flex-direction:column}
+.tbl .row{display:grid;grid-template-columns:15em 1.15fr 1.25fr 9.5em;border-top:1.5px solid var(--line)}
+.tbl .row.head{background:var(--head);color:var(--headText);border-top:0;font-family:var(--display);font-weight:700;font-size:.95rem}
+.tbl .row.head > div{padding:12px 18px}
+.tbl .row > div{padding:14px 18px;display:flex;flex-direction:column;justify-content:center}
+.tbl .row .pc{background:var(--kb)}
+.tbl .row .pc .L{font-size:2.6rem}
+.tbl .row .pc b{font-family:var(--display);font-weight:800;font-size:1.1rem}
+.tbl .row .pc .ar{text-align:left;direction:rtl;font-size:.85rem}
+.tbl .row .ds{font-size:1.02rem;font-weight:500}
+.tbl ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px;font-size:.95rem}
+.tbl ul li::before{content:'•';color:var(--k);font-weight:800;margin-right:6px}
+.tbl .go{align-items:stretch;gap:8px}
+.tbl .go .btn{border-color:var(--k)}
+/* home fits one slide */
+.home .hero{align-items:center}
+.home .hero h1{font-size:clamp(1.9rem,3.4vw,2.7rem)}
+.home .hero p{font-size:.95rem;margin-top:4px}
+.home .hero p .ar{font-size:.85em}
+html.pres .home .tbl{flex:1;min-height:0}
+html.pres .home .tbl .row:not(.head){flex:1}
+.home .tbl .row > div{padding:10px 16px}
+.home .tbl .row .pc .L{font-size:2.2rem}
+.home .tbl .row .ds{font-size:.95rem}
+.home .tbl ul{gap:5px;font-size:.88rem}
+.home .tbl .ar{font-size:.8rem;margin-top:1px;line-height:1.5}
+.home .quizCard{padding:10px 18px}
+.home .quizCard .ic{font-size:1.8rem}
+.homeFoot{display:flex;gap:14px;align-items:stretch;flex-wrap:wrap}
+.quizCard{flex:1;min-width:280px;display:flex;align-items:center;gap:16px;padding:14px 18px;border-radius:20px;border:1.5px solid var(--good);background:color-mix(in srgb,var(--good) 9%,var(--panel));box-shadow:var(--shadow)}
+.quizCard .ic{font-size:2.2rem}
+.quizCard b{font-family:var(--display);font-size:1.25rem}
+.quizCard p{margin:0;color:var(--soft);font-weight:600;font-size:.92rem}
+.stars{color:#F5B301;letter-spacing:2px}
+.stars .e{color:var(--line)}
+
+/* ================= LEARN LAYOUT ================= */
+.work.learn{display:grid;grid-template-columns:1.5fr 1fr;gap:14px}
+.work.learn > *{min-width:0}
+.adwrap{overflow:hidden}
+.leftCol{display:flex;flex-direction:column;gap:10px}
+.leftCol .browser{flex:1}
+.rightCol{display:grid;grid-template-rows:auto 1fr auto;gap:12px}
+.pcard{border-left:6px solid var(--k);background:var(--kb)}
+.pcard .hd{display:flex;align-items:center;gap:12px}
+.pcard .hd .L{font-size:2.8rem}
+.pcard .hd b{font-family:var(--display);font-size:1.35rem;font-weight:800}
+.pcard .hd .ar{display:inline;font-size:.8em;color:var(--soft)}
+.pcard p{margin:0;font-weight:600;font-size:.98rem}
+.pcard ul{margin:0;padding-left:1.1em;font-size:.9rem;display:flex;flex-direction:column;gap:4px}
+.pcard ul li::marker{color:var(--k)}
+@media (max-width:899px){ .work.learn{grid-template-columns:1fr} .tbl .row{grid-template-columns:1fr} .tbl .row.head{display:none} .leftCol .browser{min-height:420px} }
+
+/* ================= DEMO: CONTRAST ================= */
+.cdemo .nav{display:flex;justify-content:space-between;padding:12px 22px;background:var(--pg-nav);border-bottom:1px solid var(--pg-line);font-size:.9rem;color:var(--pg-muted)}
+.cdemo .nav b{color:var(--pg-text)}
+.cdemo .hero2{display:grid;grid-template-columns:.8fr 1.2fr;gap:28px;padding:28px 30px;align-items:center}
+.cdemo .img{aspect-ratio:1;border-radius:22px;background:var(--pg-card);display:grid;place-items:center;font-size:6.5rem}
+.cdemo h1{margin:0 0 10px;transition:font-size .25s, font-weight .25s, color .25s;line-height:1.15;font-family:var(--display)}
+.cdemo p{margin:0 0 14px;font-size:16px;color:var(--pg-muted);transition:all .25s}
+.cdemo .price{font-size:16px;margin-bottom:16px;transition:all .25s}
+.cdemo .btns{display:flex;gap:10px;flex-wrap:wrap}
+.cdemo .btns button{border:0;border-radius:12px;padding:12px 22px;font-size:16px;font-weight:600;cursor:pointer;transition:all .25s;font-family:var(--body)}
+.cdemo .feat{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;padding:0 30px 26px}
+.cdemo .feat div{background:var(--pg-card);border-radius:14px;padding:12px;font-size:14px;color:var(--pg-muted)}
+.cdemo .feat b{display:block;color:var(--pg-text);font-size:15px;transition:all .25s}
+
+/* ================= DEMO: REPETITION ================= */
+.rdemo{display:flex;flex-direction:column;min-height:100%}
+.rdemo .rnav{display:flex;gap:18px;padding:12px 22px;background:var(--pg-nav);font-size:15px;transition:all .3s}
+.rdemo .rnav a{color:var(--pg-muted);cursor:pointer;text-decoration:none;font-weight:600}
+.rdemo .rnav a.cur{color:var(--pg-text);text-decoration:underline;text-underline-offset:4px}
+.rdemo .rnav.bottom{order:3;border-top:1px solid var(--pg-line)}
+.rdemo .rnav.top{border-bottom:1px solid var(--pg-line)}
+.rdemo .rnav.right{justify-content:flex-end;border-bottom:1px solid var(--pg-line)}
+.rdemo .rbody{padding:28px 34px;flex:1}
+.rdemo h1{margin:0 0 16px;transition:all .3s;line-height:1.15}
+.rdemo ul{list-style:none;margin:0 0 22px;padding:0;display:flex;flex-direction:column;gap:12px;font-size:17px}
+.rdemo li{display:flex;gap:12px;align-items:center}
+.rdemo li .bi{width:1.7em;height:1.7em;display:grid;place-items:center;border-radius:8px;font-size:15px;flex:0 0 auto;transition:all .3s}
+.rdemo .rbtn{border:0;padding:12px 22px;font-size:16px;font-weight:600;cursor:pointer;transition:all .3s}
+.rdemo .pgTag{font-size:13px;color:var(--pg-muted);margin-bottom:6px}
+.rtabs{display:flex;gap:6px}
+.rtabs button{border:1.5px solid var(--line);background:var(--panel2);border-radius:10px;padding:.35em .8em;cursor:pointer;font-weight:700;font-size:.88rem;color:var(--text)}
+.rtabs button.on{border-color:var(--R);background:var(--Rbg)}
+.rtabs button.seen::after{content:' ✓';color:var(--good)}
+
+/* ================= DEMO: ALIGNMENT ================= */
+.adwrap{padding:22px 0;display:flex;justify-content:center}
+.acv{position:relative;width:min(640px,88%);display:flex;flex-direction:column;gap:14px;padding:22px 26px;border-radius:18px;background:var(--pg-card)}
+.ael{transition:margin .45s ease, text-align .3s, align-self .3s, transform .45s;max-width:100%}
+.acv .t{font-family:var(--display);font-weight:800;font-size:28px;line-height:1.15}
+.acv .st{font-size:16px;color:var(--pg-muted)}
+.acv .im{width:260px;height:120px;border-radius:14px;background:linear-gradient(135deg,var(--A),var(--C));display:grid;place-items:center;font-size:56px}
+.acv .tx{font-size:15px;max-width:440px;color:var(--pg-text)}
+.acv .ls{margin:0;padding:0;list-style:none;font-size:15px;display:flex;flex-direction:column;gap:6px}
+.acv .bt{border:0;border-radius:12px;padding:11px 22px;font-size:16px;font-weight:700;background:var(--A);color:#fff;cursor:pointer;width:max-content}
+.guides{position:absolute;inset:0;pointer-events:none}
+.guides i{position:absolute;top:-10px;bottom:-10px;width:0;border-left:2px dashed var(--bad);opacity:.9;transition:left .45s}
+.guides.ok i{border-left-color:var(--good);border-left-style:solid}
+.guides .cnt{position:absolute;top:10px;right:10px;font-family:var(--mono);font-size:13px;font-weight:700;padding:2px 10px;border-radius:8px;background:var(--bad);color:#fff}
+.guides.ok .cnt{background:var(--good)}
+
+/* ================= DEMO: PROXIMITY ================= */
+.pdemo{padding:22px 28px}
+.pdemo h2{margin:0 0 16px;font-family:var(--display);font-size:22px}
+.pgrid{display:grid;grid-template-columns:repeat(3,1fr);transition:gap .35s}
+.prod{display:flex;flex-direction:column;transition:gap .35s, background .3s, padding .3s;border-radius:14px}
+.prod .pi{height:92px;border-radius:12px;background:var(--pg-card);display:grid;place-items:center;font-size:44px}
+.prod .pn{font-weight:700;font-size:15px}
+.prod .pp{font-size:15px;color:var(--P);font-weight:700}
+.pgrid.box .prod{background:var(--pg-card);padding:10px}
+.pgrid.box .prod .pi{background:var(--pg-bg)}
+.prod.hl{outline:3px solid var(--P);outline-offset:4px}
+.glance{position:absolute;inset:0;background:var(--pg-bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;z-index:4;font-weight:700;font-size:20px;text-align:center;padding:20px}
+.glance .opts{display:flex;gap:12px}
+.glance button{font-size:22px;padding:10px 26px;border-radius:14px;border:2px solid var(--P);background:var(--Pbg);cursor:pointer;color:var(--pg-text);font-weight:800}
+
+/* ================= QUIZ ================= */
+.quiz{display:flex;flex-direction:column;gap:12px;flex:1;min-height:0}
+.qtop{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.dots{display:flex;gap:5px;flex-wrap:wrap;flex:1}
+.dots span{width:14px;height:14px;border-radius:50%;background:var(--panel2);border:2px solid var(--line)}
+.dots span.done{background:var(--good);border-color:var(--good)}
+.dots span.bad{background:var(--bad);border-color:var(--bad)}
+.dots span.now{border-color:var(--text);transform:scale(1.25)}
+.miss{font-weight:700;color:var(--soft)}
+.qcard{flex:1;min-height:0;overflow:auto;padding:clamp(14px,2.4vh,26px);display:flex;flex-direction:column}
+.qin{margin:auto;width:100%;max-width:1220px;display:flex;flex-direction:column;align-items:center;gap:clamp(12px,2vh,22px);text-align:center}
+.qtag{font-weight:700;font-size:.82rem;letter-spacing:.05em;text-transform:uppercase;color:var(--k,var(--C));border:1.5px solid var(--k,var(--C));border-radius:99px;padding:4px 16px}
+.qprompt{margin:0;font-family:var(--display);font-weight:800;font-size:clamp(1.6rem,3.2vw,2.6rem);line-height:1.18;max-width:28em;text-wrap:balance}
+.qprompt .ar{text-align:center;font-size:.58em;margin-top:10px}
+.opts{display:grid;gap:16px;width:100%}
+.opts.c2{grid-template-columns:repeat(2,1fr)} .opts.c4{grid-template-columns:repeat(4,1fr)}
+@media (max-width:700px){.opts.c2,.opts.c4{grid-template-columns:1fr}}
+.opt{border:2px solid var(--k,var(--line));background:color-mix(in srgb,var(--k,var(--panel2)) 10%,var(--panel));border-radius:20px;padding:.8em 1em;font-weight:600;font-size:1.15rem;cursor:pointer;text-align:left;transition:transform .12s, box-shadow .12s;display:flex;gap:12px;align-items:center;box-shadow:0 5px 0 color-mix(in srgb,var(--line) 80%,transparent);color:var(--text)}
+.opt:hover{transform:translateY(-3px)}
+.opt .k{flex:0 0 auto;width:2em;height:2em;border-radius:10px;display:grid;place-items:center;background:var(--panel2);font-family:var(--display);font-weight:800}
+.opt > span:last-child{flex:1}
+.opt .ar{text-align:right}
+.opt.big{flex-direction:column;justify-content:center;text-align:center;font-family:var(--display);font-weight:800;font-size:1.6rem;min-height:4.4em;gap:2px}
+.opt.big .L{font-size:2.4rem;display:block;margin-bottom:2px}
+.opt.big .ar{text-align:center;font-size:.6em}
+.opt.vis{flex-direction:column;gap:10px;text-align:center;align-items:center}
+.opt.right{border-color:var(--good)!important;background:color-mix(in srgb,var(--good) 18%,var(--panel))!important}
+.opt.wrong{border-color:var(--bad)!important;background:color-mix(in srgb,var(--bad) 15%,var(--panel))!important;animation:shake .35s}
+.opt[disabled]{cursor:default}.opt[disabled]:hover{transform:none}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.qfoot{width:100%;display:flex;gap:16px;align-items:stretch}
+.qfeed{flex:1;border-radius:14px;padding:12px 16px;font-weight:600;border:2px solid var(--good);background:color-mix(in srgb,var(--good) 9%,var(--panel));text-align:left}
+.qfeed.bad{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 9%,var(--panel))}
+.qfeed b{font-family:var(--display)}
+.qfeed .ar{border-top:1px dashed var(--line);padding-top:6px;margin-top:6px;color:var(--text)}
+.qnext{display:flex;align-items:center}
+.qnext .btn{font-size:1.25rem;padding:.6em 2em}
+@media (max-width:700px){.qfoot{flex-direction:column}}
+.result{align-items:center;text-align:center;justify-content:center;gap:14px}
+.result .big{font-size:clamp(2.6rem,7vw,4.4rem);letter-spacing:6px;color:#F5B301}
+.result h2{margin:0;font-family:var(--display);font-size:2rem}
+.result .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+/* mini thumbnails used as visual answers */
+.th{position:relative;width:220px;height:130px;border-radius:14px;background:var(--pg-bg);border:1.5px solid var(--pg-line);overflow:hidden}
+.th i{position:absolute;display:block;border-radius:4px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="slideNav"><button id="navPrev" title="Previous (←)">◀</button><button id="navNext" title="Next (→)">▶</button></div>
+<script>
+/* =========================================================
+   CRAP Design Lab — Contrast · Repetition · Alignment · Proximity
+   ========================================================= */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const app = $('#app');
+const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const AR = (s, cls = '') => s ? `<span class="ar ${cls}">${s}</span>` : '';
+const Store = {
+  get(k, d) { try { const v = localStorage.getItem('crap-lab-' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem('crap-lab-' + k, JSON.stringify(v)); } catch (e) {} }
+};
+let cleanups = [];
+const onCleanup = f => cleanups.push(f);
+
+/* ---------- theme ---------- */
+function setTheme(t) {
+  document.documentElement.setAttribute('data-theme', t);
+  try { localStorage.setItem('crap-lab-theme', t); } catch (e) {}
+  $$('.themeBtn').forEach(b => { b.textContent = t === 'dark' ? '☀️ Light' : '🌙 Dark'; });
+  window.dispatchEvent(new Event('themechange'));
+}
+const curTheme = () => document.documentElement.getAttribute('data-theme') || 'dark';
+const themeBtnHTML = () => `<button class="btn small ghost themeBtn" data-theme-toggle title="Dark / Light (T)">${curTheme() === 'dark' ? '☀️ Light' : '🌙 Dark'}</button>`;
+
+/* ---------- principles ---------- */
+const PR = {
+  c: { L: 'C', name: 'Contrast', ar: 'التباين', k: 'var(--C)', kb: 'var(--Cbg)',
+    desc: 'Make the priority of information clear and immediately highlight the most important elements',
+    descAr: 'نوضّح أولوية المعلومات، ونبرز أهم العناصر من أول نظرة.',
+    tech: [['Make headings large and bold to differentiate them from body text', 'نخلّي العناوين كبيرة وعريضة عشان تبان مختلفة عن الكلام العادي'], ['Use accent colors for important buttons (e.g., purchase)', 'نستخدم لون مميّز للأزرار المهمة (زي زرار الشراء)']] },
+  r: { L: 'R', name: 'Repetition', ar: 'التكرار', k: 'var(--R)', kb: 'var(--Rbg)',
+    desc: 'Repeat specific characteristics so that the whole design has consistency, allowing users to navigate without getting lost',
+    descAr: 'نكرّر نفس الخصائص في التصميم كله عشان يبقى متناسق، والمستخدم يتنقّل من غير ما يتوه.',
+    tech: [['Standardize the color, size, and font of headings on each page', 'نوحّد لون وحجم وخط العناوين في كل صفحة'], ['Match the design of bullet point icons', 'نخلّي شكل أيقونات النقاط واحد']] },
+  a: { L: 'A', name: 'Alignment', ar: 'المحاذاة', k: 'var(--A)', kb: 'var(--Abg)',
+    desc: 'Align the position of each element to a common baseline, giving order to the entire screen',
+    descAr: 'نرصّ كل العناصر على خط واحد مشترك، فالشاشة كلها تبان منظّمة.',
+    tech: [['Align the left edges of text and images precisely', 'نظبط الحافة الشمال للكلام والصور على نفس الخط بالظبط'], ['Make a consistent rule for whether to use center or left alignment', 'نختار قاعدة ثابتة: يا كله في النص، يا كله على الشمال']] },
+  p: { L: 'P', name: 'Proximity', ar: 'التقارب', k: 'var(--P)', kb: 'var(--Pbg)',
+    desc: 'Place related information close together so that it can be perceived as a single group at a glance',
+    descAr: 'نحط المعلومات اللي ليها علاقة ببعض قريبة من بعض، فتتشاف كمجموعة واحدة من أول نظرة.',
+    tech: [['Group product images, names, and prices together', 'نجمّع صورة المنتج واسمه وسعره مع بعض'], ['Leave appropriate spacing (margins) between items', 'نسيب مسافات مناسبة بين كل عنصر والتاني']] }
+};
+const ORDER = ['c', 'r', 'a', 'p'];
+const kvars = p => `--k:${PR[p].k};--kb:${PR[p].kb}`;
+
+/* ---------- css highlighter (for the small code boxes) ---------- */
+function hlCss(line) {
+  const e = esc(line);
+  if (/^\s*\/\*/.test(line)) return `<i class="c">${e}</i>`;
+  let sel = '', rest = e; const k = e.indexOf('{');
+  if (k >= 0) { sel = e.slice(0, k); rest = e.slice(k); }
+  if (sel) sel = `<i class="sel">${sel}</i>`;
+  rest = rest.replace(/(\/\*.*?\*\/)|([a-z-]+)(\s*:)|(#[0-9a-fA-F]{3,8})\b|("[^"]*")|(\d+(?:\.\d+)?(?:px|%|em|rem|fr)?)/g,
+    (m, com, prop, col, hex, str, num) => com ? `<i class="c">${com}</i>` : prop ? `<i class="pr">${prop}</i>${col}` : hex ? `<i class="n">${hex}</i>` : str ? `<i class="s">${str}</i>` : num ? `<i class="n">${num}</i>` : m);
+  return sel + rest;
+}
+let lastCode = {};
+function renderCode(el, code, key) {
+  const prev = (lastCode[key] || '').split('\n');
+  el.innerHTML = code.split('\n').map((l, i) => `<div class="ln ${prev.length > 1 && prev[i] !== l ? 'chg' : ''}"><span class="no">${i + 1}</span><span>${hlCss(l) || ' '}</span></div>`).join('');
+  lastCode[key] = code;
+}
+
+/* ---------- chrome ---------- */
+function topBar(p) {
+  const P = p && PR[p];
+  return `<header class="top">
+    <button class="btn small ghost" data-go="#home">← Home</button>
+    <div class="crumb"><small>CRAP Design Principles${P ? ' · ' + (ORDER.indexOf(p) + 1) + ' of 4' : ''}</small><b>${P ? `<span class="L" style="${kvars(p)}">${P.L}</span> ${P.name} <span class="ar inl">${P.ar}</span>` : '🎯 Quick Quiz <span class="ar inl">أسئلة سريعة</span>'}</b></div>
+    ${P ? `<div class="seg">${ORDER.map(q => `<button data-go="#${q}" class="${q === p ? 'on' : ''}" style="${q === p ? 'background:' + PR[q].k : ''}">${PR[q].L}</button>`).join('')}<button data-go="#quiz">🎯 Quiz</button></div>` : ''}
+    ${themeBtnHTML()}
+    <button class="btn small ghost" id="fsBtn" title="Full screen (F)">⛶</button>
+  </header>`;
+}
+function wireChrome() {
+  $$('[data-go]').forEach(b => b.onclick = () => { location.hash = b.dataset.go; });
+  $$('[data-theme-toggle]').forEach(b => b.onclick = () => setTheme(curTheme() === 'dark' ? 'light' : 'dark'));
+  const fs = $('#fsBtn');
+  if (fs) fs.onclick = () => { if (!document.fullscreenElement) document.documentElement.requestFullscreen?.(); else document.exitFullscreen?.(); };
+}
+function discoverPanel(points, nextHash, nextLabel) {
+  return `<section class="panel disc scroll">
+    <h3>💡 What we discover <span class="ar">ما اكتشفناه</span></h3>
+    <div class="prog"><b class="dc">0</b> / ${points.length} found</div>
+    <ol>${points.map((p, i) => `<li data-i="${i}"><span>${p[0]}${AR(p[1])}</span></li>`).join('')}</ol>
+    <div class="doneBox" hidden>🎉 You found everything!${AR('اكتشفت كل حاجة!')}<button class="btn primary" data-go="${nextHash}">${nextLabel}</button></div>
+  </section>`;
+}
+function makeDiscover(total, key) {
+  const found = new Set();
+  return function light(i) {
+    if (found.has(i)) return;
+    found.add(i);
+    const li = $(`.disc li[data-i="${i}"]`); if (li) li.classList.add('lit');
+    $('.disc .dc').textContent = found.size;
+    if (found.size === total) { $('.disc .doneBox').hidden = false; Store.set('done-' + key, true); }
+  };
+}
+function principleCard(p) {
+  const P = PR[p];
+  return `<section class="panel pcard" style="${kvars(p)}">
+    <div class="hd"><span class="L">${P.L}</span><div><b>${P.name}</b> <span class="ar">${P.ar}</span></div></div>
+    <p>${P.desc}${AR(P.descAr)}</p>
+    <ul>${P.tech.map(t => `<li>${t[0]}${AR(t[1])}</li>`).join('')}</ul>
+  </section>`;
+}
+function learnShell(p, { controls, url, page, points, next, nextLabel }) {
+  app.innerHTML = `<div class="screen" style="${kvars(p)}">${topBar(p)}
+    <div class="work learn">
+      <div class="leftCol">
+        <div class="panel" style="padding:10px 12px"><div class="ctrl">${controls}</div></div>
+        <div class="browser"><div class="bar"><i></i><i></i><i></i><span>${url}</span></div><div class="pg" id="pg">${page}</div></div>
+        <div class="tip" id="tip"></div>
+      </div>
+      <div class="rightCol">
+        ${principleCard(p)}
+        ${discoverPanel(points, next, nextLabel)}
+        <div class="codebox"><div class="ch">style.css — live</div><div class="cbody" id="code"></div></div>
+      </div>
+    </div></div>`;
+  wireChrome();
+}
+const tg = (id, en, ar, on = false) => `<button class="tg ${on ? 'on' : ''}" id="${id}"><span class="sw"></span><span>${en}${AR(ar)}</span></button>`;
+function setTip(html, ar, cls = '') { const t = $('#tip'); if (!t) return; t.className = 'tip ' + cls; t.innerHTML = html + AR(ar); }
+
+/* =========================================================
+   HOME — the overview table from the slides
+   ========================================================= */
+function screenHome() {
+  app.innerHTML = `<div class="screen home">
+    <div class="hero">
+      <div style="flex:1"><h1><span><b>C</b><b>R</b><b>A</b><b>P</b></span> Design Lab</h1>
+        <p>Four simple principles that make any page look clear and professional. Open each one, play with the design, and watch it get better.${AR('أربع مبادئ بسيطة بتخلّي أي صفحة شكلها واضح واحترافي. افتح كل مبدأ، والعب في التصميم، وشوفه بيتحسّن قدامك.')}</p></div>
+      <div class="top">${themeBtnHTML()}<button class="btn small ghost" id="fsBtn" title="Full screen (F)">⛶</button></div>
+    </div>
+    <div class="tbl">
+      <div class="row head"><div>Principle</div><div>Description (purpose)</div><div>Specific techniques and examples</div><div></div></div>
+      ${ORDER.map(p => { const P = PR[p]; const done = Store.get('done-' + p, false); return `<div class="row" style="${kvars(p)}">
+        <div class="pc"><span class="L">${P.L}</span><b>${P.name}</b><span class="ar">${P.ar}</span></div>
+        <div class="ds">${P.desc}${AR(P.descAr)}</div>
+        <div><ul>${P.tech.map(t => `<li>${t[0]}${AR(t[1])}</li>`).join('')}</ul></div>
+        <div class="go"><button class="btn" data-go="#${p}">${done ? '✓ ' : ''}Try it →</button></div>
+      </div>`; }).join('')}
+    </div>
+    <div class="homeFoot">
+      <div class="quizCard"><div class="ic">🎯</div><div style="flex:1"><b>Quick Quiz</b> <span class="stars">${'★'.repeat(Store.get('stars', 0))}<span class="e">${'★'.repeat(3 - Store.get('stars', 0))}</span></span><p>12 light questions in random order: which principle is it? which design is better?${AR('12 سؤال خفيف بترتيب عشوائي: ده أنهي مبدأ؟ وأنهي تصميم أحسن؟')}</p></div><button class="btn primary" data-go="#quiz">Start →</button></div>
+    </div>
+  </div>`;
+  wireChrome();
+}
+
+/* =========================================================
+   C — CONTRAST
+   ========================================================= */
+function screenC() {
+  const st = { size: 16, bold: false, accent: false, shout: false };
+  const pts = [
+    ['A <b>large</b> heading shows what matters most first.', 'العنوان <b>الكبير</b> بيوضّح إيه أهم حاجة من أول نظرة.'],
+    ['A <b>bold</b> heading is clearly different from the body text.', 'العنوان <b>العريض</b> بيبان مختلف بوضوح عن الكلام العادي.'],
+    ['An <b>accent color</b> on the important button (Buy) catches the eye.', '<b>اللون المميّز</b> على الزرار المهم (الشراء) بيشد العين.'],
+    ['<b>Squint test:</b> with good contrast, the important parts still stand out when blurry.', '<b>اختبار التغميض:</b> مع تباين كويس، الأجزاء المهمة بتفضل باينة حتى والصورة مش واضحة.'],
+    ['If <b>everything</b> is big and loud, <b>nothing</b> stands out.', 'لو <b>كل حاجة</b> كبيرة وصارخة، <b>مفيش</b> حاجة هتبان.']
+  ];
+  learnShell('c', {
+    url: 'techshop.example/robot-kit', next: '#r', nextLabel: 'Next: R · Repetition →', points: pts,
+    controls: `
+      <div class="rng"><span>Heading size<span class="ar">حجم العنوان</span></span><input type="range" id="cSize" min="14" max="46" value="16"><b id="cSizeV">16px</b></div>
+      ${tg('cBold', 'Bold heading', 'عنوان عريض')}
+      ${tg('cAccent', 'Accent Buy button', 'لون مميّز لزرار الشراء')}
+      <button class="btn small" id="cSquint">👀 Squint test</button>
+      <div class="seg"><button data-pre="none">😐 No contrast</button><button data-pre="good">✅ Good</button><button data-pre="shout">📢 Everything shouts</button></div>`,
+    page: `<div class="cdemo">
+      <div class="nav"><b>🛒 TechShop</b><span>Home · Shop · Help</span></div>
+      <div class="hero2"><div class="img">🤖</div>
+        <div><h1 id="cH">Robot Starter Kit</h1>
+          <p id="cP">Build and code your first robot. Includes 12 sensors, 2 motors and a step-by-step guide for beginners.</p>
+          <div class="price" id="cPr">Price: $49</div>
+          <div class="btns"><button id="cBuy">Buy now</button><button id="cWish">Add to wishlist</button></div></div></div>
+      <div class="feat"><div><b>Free shipping</b>Arrives in 3 days</div><div><b>Easy guide</b>For ages 9+</div><div><b>1-year warranty</b>We fix it free</div></div>
+    </div>`
+  });
+  const light = makeDiscover(pts.length, 'c');
+  setTip('😐 Everything looks the same: what should you look at first? Make the heading bigger.', 'كل حاجة شبه بعض: المفروض تبص على إيه الأول؟ كبّر العنوان.', 'warn');
+  function render() {
+    const H = $('#cH'), P = $('#cP'), Pr = $('#cPr'), B = $('#cBuy'), W = $('#cWish');
+    if (st.shout) {
+      [H, P, Pr].forEach(x => { x.style.fontSize = '30px'; x.style.fontWeight = '800'; x.style.color = '#EF4444'; });
+      $$('.feat b, .feat div', $('#pg')).forEach(x => { x.style.fontSize = '22px'; x.style.fontWeight = '800'; x.style.color = '#EF4444'; });
+      [B, W].forEach(x => { x.style.background = '#EF4444'; x.style.color = '#fff'; x.style.fontSize = '22px'; });
+    } else {
+      $$('.feat b, .feat div', $('#pg')).forEach(x => { x.style.fontSize = ''; x.style.fontWeight = ''; x.style.color = ''; });
+      H.style.fontSize = st.size + 'px'; H.style.fontWeight = st.bold ? '800' : '400'; H.style.color = 'var(--pg-text)';
+      P.style.fontSize = '16px'; P.style.fontWeight = '400'; P.style.color = '';
+      Pr.style.fontSize = st.accent ? '22px' : '16px'; Pr.style.fontWeight = st.accent ? '700' : '400'; Pr.style.color = '';
+      B.style.background = st.accent ? 'var(--C)' : 'var(--pg-card)'; B.style.color = st.accent ? '#fff' : 'var(--pg-text)'; B.style.fontSize = '16px';
+      B.style.boxShadow = st.accent ? '0 6px 16px color-mix(in srgb, var(--C) 40%, transparent)' : 'none';
+      W.style.background = 'var(--pg-card)'; W.style.color = 'var(--pg-text)'; W.style.fontSize = '16px';
+    }
+    $('#cSize').value = st.size; $('#cSizeV').textContent = st.size + 'px';
+    $('#cBold').classList.toggle('on', st.bold); $('#cAccent').classList.toggle('on', st.accent);
+    renderCode($('#code'), st.shout
+      ? `/* 📢 everything shouts */\nh1, p, .price, .feature {\n  font-size: 30px;\n  font-weight: 800;\n  color: red;\n}\n.buy, .wishlist { background: red; }`
+      : `h1 {\n  font-size: ${st.size}px;\n  font-weight: ${st.bold ? 800 : 400};\n}\np { font-size: 16px; font-weight: 400; }\n.buy { background: ${st.accent ? 'accent /* #4F46E5 */' : 'gray /* same as others */'}; }\n.wishlist { background: gray; }`, 'c');
+  }
+  function check() {
+    if (st.shout) return;
+    if (st.size >= 28) light(0);
+    if (st.bold) light(1);
+    if (st.accent) light(2);
+    if (st.size >= 28 && st.bold && st.accent) setTip('✅ <b>Clear priority:</b> 1) the product name, 2) the Buy button, 3) the details. Now try the 👀 Squint test!', 'الأولوية بقت واضحة: الأول اسم المنتج، بعدين زرار الشراء، بعدين التفاصيل. جرّب اختبار التغميض!', 'good');
+    else if (st.size >= 28) setTip('👍 The heading is bigger. Now make it <b>bold</b> and give the Buy button an <b>accent color</b>.', 'العنوان كبر. خليه عريض، وادّي زرار الشراء لون مميّز.', '');
+    else if (st.accent) setTip('🛒 The Buy button pops out now! Make the heading bigger too.', 'زرار الشراء بقى باين! كبّر العنوان كمان.', '');
+  }
+  $('#cSize').oninput = e => { st.size = +e.target.value; st.shout = false; render(); check(); };
+  $('#cBold').onclick = () => { st.bold = !st.bold; st.shout = false; render(); check(); };
+  $('#cAccent').onclick = () => { st.accent = !st.accent; st.shout = false; render(); check(); };
+  $$('[data-pre]').forEach(b => b.onclick = () => {
+    const v = b.dataset.pre;
+    if (v === 'none') Object.assign(st, { size: 16, bold: false, accent: false, shout: false });
+    if (v === 'good') Object.assign(st, { size: 36, bold: true, accent: true, shout: false });
+    if (v === 'shout') { st.shout = true; light(4); setTip('📢 <b>Everything shouts</b>, so nothing is important anymore! Contrast means only the <b>important</b> things are different.', 'كل حاجة بتزعّق، فمفيش حاجة بقت مهمة! التباين معناه إن الحاجات المهمة بس هي اللي تبان مختلفة.', 'warn'); }
+    render(); if (v !== 'shout') { check(); if (v === 'none') setTip('😐 No contrast: everything is the same size and color.', 'مفيش تباين: كل حاجة نفس الحجم ونفس اللون.', 'warn'); }
+  });
+  let sqT = null;
+  $('#cSquint').onclick = () => {
+    const pg = $('#pg'); pg.classList.add('blur');
+    let msg = $('.squintMsg'); if (!msg) { msg = document.createElement('div'); msg.className = 'squintMsg'; pg.parentElement.style.position = 'relative'; pg.parentElement.appendChild(msg); }
+    const good = !st.shout && st.size >= 28 && st.bold && st.accent;
+    msg.innerHTML = good ? '👀 Even blurry, you can see the title and the Buy button!' + AR('حتى والصورة مش واضحة، العنوان وزرار الشراء باينين!', 'c') : '👀 Blurry… can you find what is important?' + AR('الصورة مش واضحة… تقدر تلاقي الحاجة المهمة؟', 'c');
+    clearTimeout(sqT);
+    sqT = setTimeout(() => { pg.classList.remove('blur'); msg.remove(); if (good) light(3); }, 2600);
+  };
+  onCleanup(() => clearTimeout(sqT));
+  render();
+}
+
+/* =========================================================
+   R — REPETITION
+   ========================================================= */
+const R_PAGES = [
+  { tab: 'Home', t: 'Welcome to CodeKids', items: ['Fun coding lessons', 'Weekly challenges', 'Friendly teachers'], btn: 'Start learning' },
+  { tab: 'Courses', t: 'Our Courses', items: ['HTML & CSS', 'JavaScript', 'Robotics'], btn: 'See all courses' },
+  { tab: 'Contact', t: 'Contact Us', items: ['Email our team', 'Visit the club', 'Call 123-456'], btn: 'Send a message' }
+];
+const R_MESSY = {
+  head: [{ f: 'Georgia, serif', s: 34, c: '#DC2626', w: 400 }, { f: 'ui-monospace, monospace', s: 20, c: '#16A34A', w: 700 }, { f: '"Comic Sans MS", "Chalkboard SE", cursive', s: 40, c: '#2563EB', w: 700 }],
+  bul: [['★', '•', '✔'], ['➤', '■', '★'], ['•', '✔', '❖']],
+  btn: [{ bg: '#F59E0B', c: '#111', r: 0, b: 'none', up: false }, { bg: 'transparent', c: 'var(--pg-text)', r: 22, b: '2px solid var(--pg-text)', up: false }, { bg: '#10B981', c: '#fff', r: 99, b: 'none', up: true }],
+  nav: ['top', 'bottom', 'right']
+};
+function screenR() {
+  const st = { head: false, bul: false, btn: false, nav: false, page: 0, seen: new Set([0]) };
+  const pts = [
+    ['Use the <b>same color, size and font</b> for headings on every page.', 'نستخدم <b>نفس اللون والحجم والخط</b> للعناوين في كل صفحة.'],
+    ['<b>Match the bullet icons</b>, so every list looks like it belongs together.', 'نخلّي <b>أيقونات النقاط واحدة</b>، فكل القوائم تبان من نفس العيلة.'],
+    ['Buttons that look the same are easy to recognize as buttons.', 'لما الأزرار شكلها واحد، بنعرفها بسهولة إنها أزرار.'],
+    ['Keep the <b>menu in the same place</b>, so users navigate without getting lost.', 'نخلّي <b>القائمة في نفس المكان</b>، فالمستخدم يتنقّل من غير ما يتوه.'],
+    ['Repetition makes the whole site feel like <b>one consistent design</b>.', 'التكرار بيخلّي الموقع كله يبان <b>تصميم واحد متناسق</b>.']
+  ];
+  learnShell('r', {
+    url: 'codekids.example', next: '#a', nextLabel: 'Next: A · Alignment →', points: pts,
+    controls: `
+      <div class="rtabs" id="rTabs">${R_PAGES.map((p, i) => `<button data-p="${i}">${p.tab}</button>`).join('')}</div>
+      ${tg('rHead', 'Same headings', 'عناوين موحّدة')}${tg('rBul', 'Same bullets', 'نقاط موحّدة')}${tg('rBtn', 'Same buttons', 'أزرار موحّدة')}${tg('rNav', 'Menu in one place', 'القائمة في مكان واحد')}`,
+    page: `<div class="rdemo" id="rd"></div>`
+  });
+  const light = makeDiscover(pts.length, 'r');
+  setTip('🧭 Click the pages <b>Home → Courses → Contact</b>. Does it feel like one website?', 'اتنقّل بين الصفحات Home ثم Courses ثم Contact. حاسس إنه موقع واحد؟', 'warn');
+  const visitedSince = { head: null, nav: null };
+  function render() {
+    const i = st.page, P = R_PAGES[i];
+    const h = st.head ? { f: 'var(--display)', s: 30, c: 'var(--R)', w: 800 } : R_MESSY.head[i];
+    const bt = st.btn ? { bg: 'var(--R)', c: '#fff', r: 12, b: 'none', up: false } : R_MESSY.btn[i];
+    const nav = st.nav ? 'top' : R_MESSY.nav[i];
+    $('#rd').innerHTML = `
+      <nav class="rnav ${nav}">${R_PAGES.map((p, j) => `<a data-p="${j}" class="${j === i ? 'cur' : ''}">${p.tab}</a>`).join('')}</nav>
+      <div class="rbody"><div class="pgTag">Page ${i + 1} of 3</div>
+        <h1 style="font-family:${h.f};font-size:${h.s}px;color:${h.c};font-weight:${h.w}">${P.t}</h1>
+        <ul>${P.items.map((t, k) => { const ic = st.bul ? '✓' : R_MESSY.bul[i][k]; return `<li><span class="bi" style="${st.bul ? 'background:var(--Rbg);color:var(--R);font-weight:800' : 'background:transparent;color:var(--pg-muted)'}">${ic}</span>${t}</li>`; }).join('')}</ul>
+        <button class="rbtn" style="background:${bt.bg};color:${bt.c};border-radius:${bt.r}px;border:${bt.b};${bt.up ? 'text-transform:uppercase;letter-spacing:.06em' : ''}">${P.btn}</button>
+      </div>`;
+    $$('#rd .rnav a').forEach(a => a.onclick = () => go(+a.dataset.p));
+    $$('#rTabs button').forEach(b => { const j = +b.dataset.p; b.classList.toggle('on', j === i); b.classList.toggle('seen', st.seen.has(j)); });
+    ['head', 'bul', 'btn', 'nav'].forEach(k => $('#r' + k[0].toUpperCase() + k.slice(1)).classList.toggle('on', st[k]));
+    renderCode($('#code'), `/* page ${i + 1}: ${P.tab} */\nh1 {\n  font-family: ${st.head ? 'Poppins' : h.f.split(',')[0].replace(/"/g, '')};\n  font-size: ${h.s}px;\n  color: ${st.head ? 'teal /* same everywhere */' : h.c};\n}\nli::before { content: "${st.bul ? '✓' : R_MESSY.bul[i].join(' / ')}"; }\n.button { border-radius: ${bt.r}px; }\nnav { position: ${nav}; }`, 'r');
+  }
+  function go(i) {
+    st.page = i; st.seen.add(i);
+    ['head', 'nav'].forEach(k => { if (st[k] && visitedSince[k]) visitedSince[k].add(i); });
+    render(); check();
+  }
+  function check() {
+    if (st.head && visitedSince.head && visitedSince.head.size >= 2) light(0);
+    if (st.bul) light(1);
+    if (st.btn) light(2);
+    if (st.nav && visitedSince.nav && visitedSince.nav.size >= 2) light(3);
+    const all = st.head && st.bul && st.btn && st.nav;
+    if (all && st.seen.size === 3) {
+      light(4);
+      setTip('✅ Every page now repeats the same heading, bullets, button and menu. It feels like <b>one</b> website!', 'كل صفحة بقت بتكرّر نفس العنوان والنقاط والزرار والقائمة. بقى موقع واحد!', 'good');
+    } else if (st.head || st.bul || st.btn || st.nav) setTip('👍 Better! Switch pages to see the repeated style. Turn on the other switches too.', 'أحسن! اتنقّل بين الصفحات وشوف الشكل المتكرر، وشغّل باقي المفاتيح.', '');
+    else if (st.seen.size >= 2) setTip('😵 Every page has a different heading, different bullets, different buttons, and the menu moves! Easy to get lost.', 'كل صفحة ليها عنوان مختلف ونقاط مختلفة وأزرار مختلفة، والقائمة بتتنقّل! سهل تتوه.', 'warn');
+  }
+  $$('#rTabs button').forEach(b => b.onclick = () => go(+b.dataset.p));
+  [['rHead', 'head'], ['rBul', 'bul'], ['rBtn', 'btn'], ['rNav', 'nav']].forEach(([id, k]) => $('#' + id).onclick = () => {
+    st[k] = !st[k];
+    if (k === 'head' || k === 'nav') visitedSince[k] = st[k] ? new Set([st.page]) : null;
+    if (!st[k]) st.seen = new Set([st.page]);
+    render(); check();
+  });
+  render();
+}
+
+/* =========================================================
+   A — ALIGNMENT
+   ========================================================= */
+const A_MESSY = [
+  { ml: 0, ta: 'center', as: 'center' },
+  { ml: 46, ta: 'left', as: 'flex-start' },
+  { ml: 120, ta: 'left', as: 'flex-start' },
+  { ml: 12, ta: 'right', as: 'flex-start' },
+  { ml: 70, ta: 'left', as: 'flex-start' },
+  { ml: 0, ta: 'center', as: 'flex-end' }
+];
+function screenA() {
+  const st = { mode: 'messy', guides: false, seenModes: new Set(['messy']) };
+  const pts = [
+    ['When every element starts somewhere different, the page looks <b>messy</b>.', 'لما كل عنصر يبدأ من مكان مختلف، الصفحة بتبان <b>ملخبطة</b>.'],
+    ['<b>Align the left edges</b> of text and images precisely: one strong line.', 'نظبط <b>الحافة الشمال</b> للكلام والصور بالظبط: خط واحد قوي.'],
+    ['Pick <b>one rule</b>: all left, or all center.', 'نختار <b>قاعدة واحدة</b>: كله شمال، أو كله في النص.'],
+    ['<b>Mixing</b> center and left alignment breaks the order.', '<b>الخلط</b> بين النص والشمال بيبوّظ النظام.'],
+    ['Alignment gives <b>order to the entire screen</b>, even without boxes or lines.', 'المحاذاة بتدّي <b>نظام للشاشة كلها</b>، حتى من غير صناديق أو خطوط.']
+  ];
+  learnShell('a', {
+    url: 'robotics-club.example/join', next: '#p', nextLabel: 'Next: P · Proximity →', points: pts,
+    controls: `
+      <div class="seg" id="aMode"><button data-m="messy">😵 Messy</button><button data-m="left">⬅️ Left aligned</button><button data-m="center">↔️ Center aligned</button><button data-m="mixed">🔀 Mixed</button></div>
+      ${tg('aGuides', 'Show guide lines', 'إظهار خطوط المحاذاة')}`,
+    page: `<div class="adwrap"><div class="acv" id="acv">
+      <div class="ael t">Join the Robotics Club</div>
+      <div class="ael st">Build, code and race robots every Thursday</div>
+      <div class="ael im">🤖</div>
+      <div class="ael tx">Meet friends, learn to code motors and sensors, and enter the school robot race at the end of the term.</div>
+      <ul class="ael ls"><li>✓ No experience needed</li><li>✓ All parts provided</li><li>✓ Free for students</li></ul>
+      <button class="ael bt">Sign me up</button>
+      <div class="guides" id="guides" hidden></div>
+    </div></div>`
+  });
+  const light = makeDiscover(pts.length, 'a');
+  setTip('😵 Look at the left edges: every element starts in a different place. Turn on <b>guide lines</b>.', 'بص على الحواف الشمال: كل عنصر بيبدأ من مكان مختلف. شغّل خطوط المحاذاة.', 'warn');
+  function styleFor(i) {
+    if (st.mode === 'messy') return A_MESSY[i];
+    if (st.mode === 'left') return { ml: 0, ta: 'left', as: 'flex-start' };
+    if (st.mode === 'center') return { ml: 0, ta: 'center', as: 'center' };
+    return i % 2 ? { ml: 0, ta: 'left', as: 'flex-start' } : { ml: 0, ta: 'center', as: 'center' }; // mixed
+  }
+  function drawGuides() {
+    const g = $('#guides'), cv = $('#acv'); if (!g || !cv) return;
+    g.hidden = !st.guides; if (!st.guides) return;
+    const cr = cv.getBoundingClientRect(), sc = cr.width / cv.offsetWidth || 1;
+    const xs = [];
+    $$('.ael', cv).forEach(el => {
+      const r = el.getBoundingClientRect();
+      const x = st.mode === 'center' ? (r.left + r.width / 2 - cr.left) / sc : (r.left - cr.left) / sc;
+      if (!xs.some(v => Math.abs(v - x) < 3)) xs.push(x);
+    });
+    const ok = xs.length === 1;
+    g.className = 'guides' + (ok ? ' ok' : '');
+    g.innerHTML = xs.map(x => `<i style="left:${x}px"></i>`).join('') + `<span class="cnt">${xs.length} ${st.mode === 'center' ? 'center' : 'edge'}${xs.length > 1 ? 's' : ''}</span>`;
+    return xs.length;
+  }
+  let gT = null;
+  function render() {
+    $$('.ael', $('#acv')).forEach((el, i) => { const s = styleFor(i); el.style.marginLeft = s.ml + 'px'; el.style.textAlign = s.ta; el.style.alignSelf = s.as; });
+    $$('#aMode button').forEach(b => { const on = b.dataset.m === st.mode; b.classList.toggle('on', on); b.style.background = on ? 'var(--A)' : ''; });
+    $('#aGuides').classList.toggle('on', st.guides);
+    const rule = st.mode === 'left' ? `.card > * {\n  text-align: left;\n  margin-left: 0;     /* one left edge */\n}` : st.mode === 'center' ? `.card > * {\n  text-align: center;\n  margin: 0 auto;     /* one center line */\n}` : st.mode === 'mixed' ? `/* 🔀 mixed rules */\nh1, img, .list { text-align: center; }\np, .subtitle, button { text-align: left; }` : `/* 😵 every element is different */\nh1 { text-align: center; }\n.subtitle { margin-left: 46px; }\nimg { margin-left: 120px; }\np { text-align: right; margin-left: 12px; }\n.list { margin-left: 70px; }\nbutton { align-self: flex-end; }`;
+    renderCode($('#code'), rule, 'a');
+    clearTimeout(gT); drawGuides(); gT = setTimeout(() => { const n = drawGuides(); check(n); }, 500);
+  }
+  function check(n) {
+    if (st.mode === 'messy' && st.guides) { light(0); setTip(`📏 <b>${n} different edges!</b> The eye jumps around and nothing lines up. Now try <b>Left aligned</b>.`, `فيه ${n} حواف مختلفة! العين بتتنطّط ومفيش حاجة على خط واحد. جرّب المحاذاة على الشمال.`, 'warn'); }
+    if (st.mode === 'left') { if (st.guides) light(1); setTip('✅ <b>Left aligned:</b> every element starts on the same line. Calm and easy to read.' + (st.guides ? '' : ' Turn on guide lines to see it.'), 'كل العناصر بتبدأ من نفس الخط. هادية وسهلة في القراية.' + (st.guides ? '' : ' شغّل خطوط المحاذاة عشان تشوفها.'), 'good'); }
+    if (st.mode === 'center') { light(2); setTip('✅ <b>Center aligned</b> also works, because <b>everything</b> follows the same rule.', 'المحاذاة في النص بتنفع برضه، لأن كل حاجة ماشية على نفس القاعدة.', 'good'); }
+    if (st.mode === 'mixed') { light(3); setTip('🔀 <b>Mixed:</b> some centered, some left. Even with no random gaps, it already looks messy!', 'شوية في النص وشوية شمال. حتى من غير مسافات عشوائية، شكلها ملخبط!', 'warn'); }
+    if (st.seenModes.has('messy') && (st.seenModes.has('left') || st.seenModes.has('center')) && st.guides && (st.mode === 'left' || st.mode === 'center')) light(4);
+  }
+  $$('#aMode button').forEach(b => b.onclick = () => { st.mode = b.dataset.m; st.seenModes.add(st.mode); render(); });
+  $('#aGuides').onclick = () => { st.guides = !st.guides; render(); };
+  const ro = new ResizeObserver(() => drawGuides()); ro.observe($('#acv'));
+  onCleanup(() => { ro.disconnect(); clearTimeout(gT); });
+  render();
+}
+
+/* =========================================================
+   P — PROXIMITY
+   ========================================================= */
+const PRODUCTS = [['🤖', 'Robot Kit', '$49'], ['🚁', 'Mini Drone', '$65'], ['🎧', 'Headphones', '$25'], ['⌨️', 'Keyboard', '$30'], ['🖱️', 'Mouse', '$12'], ['🔋', 'Power Bank', '$18']];
+function screenP() {
+  const st = { ig: 34, og: 6, box: false, touched: false };
+  const pts = [
+    ['With wrong spacing, you can\'t tell <b>which price belongs to which product</b>.', 'لو المسافات غلط، مش هتعرف <b>أنهي سعر تبع أنهي منتج</b>.'],
+    ['<b>Group</b> each product\'s image, name and price close together.', 'نجمّع صورة كل منتج واسمه وسعره <b>قريبين من بعض</b>.'],
+    ['Leave <b>bigger spacing (margins) between items</b> than inside a group.', 'نسيب <b>مسافة بين العناصر</b> أكبر من المسافة جوه المجموعة.'],
+    ['Related things close together are seen as <b>one group at a glance</b>.', 'الحاجات اللي ليها علاقة ببعض لما تبقى قريبة، بتتشاف <b>مجموعة واحدة من أول نظرة</b>.'],
+    ['Spacing alone groups things: no boxes or lines needed.', 'المسافة لوحدها بتجمّع الحاجات، من غير صناديق ولا خطوط.']
+  ];
+  learnShell('p', {
+    url: 'techshop.example/deals', next: '#quiz', nextLabel: '🎯 Start the quiz →', points: pts,
+    controls: `
+      <div class="rng"><span>Space inside a product<span class="ar">المسافة جوه المنتج</span></span><input type="range" id="pIg" min="2" max="44" value="34"><b id="pIgV"></b></div>
+      <div class="rng"><span>Space between products<span class="ar">المسافة بين المنتجات</span></span><input type="range" id="pOg" min="2" max="60" value="6"><b id="pOgV"></b></div>
+      ${tg('pBox', 'Card background', 'خلفية للكارت')}
+      <button class="btn small" id="pWhich">❓ Drone price?</button>
+      <button class="btn small" id="pGlance">⚡ 1-second test</button>
+      <div class="seg"><button data-pre="bad">😵 Confusing</button><button data-pre="good">✅ Grouped</button></div>`,
+    page: `<div class="pdemo"><h2>Today's deals</h2><div class="pgrid" id="pgrid">${PRODUCTS.map((p, i) => `<div class="prod" data-i="${i}"><div class="pi">${p[0]}</div><div class="pn">${p[1]}</div><div class="pp">${p[2]}</div></div>`).join('')}</div></div>`
+  });
+  const light = makeDiscover(pts.length, 'p');
+  setTip('🤔 Which price goes with which product? The spacing inside each product is <b>bigger</b> than the space between products.', 'أنهي سعر تبع أنهي منتج؟ المسافة جوه كل منتج <b>أكبر</b> من المسافة بين المنتجات.', 'warn');
+  const grouped = () => st.ig <= 12 && st.og >= 30;
+  function render() {
+    const g = $('#pgrid');
+    g.style.columnGap = Math.max(st.og, 6) + 'px'; g.style.rowGap = st.og + 'px';
+    $$('.prod', g).forEach(p => p.style.gap = st.ig + 'px');
+    g.classList.toggle('box', st.box);
+    $('#pIg').value = st.ig; $('#pOg').value = st.og; $('#pIgV').textContent = st.ig + 'px'; $('#pOgV').textContent = st.og + 'px';
+    $('#pBox').classList.toggle('on', st.box);
+    renderCode($('#code'), `.product {\n  gap: ${st.ig}px;   /* inside one product */\n}\n.grid {\n  gap: ${st.og}px;   /* between products */\n}${st.box ? '\n.product { background: #F3F4F6; }' : ''}\n/* ${grouped() ? '✅ inside < between' : st.ig >= st.og ? '😵 inside ≥ between' : '🙂 getting better'} */`, 'p');
+  }
+  function check() {
+    if (!st.touched) return;
+    if (st.ig >= st.og) { light(0); setTip('😵 The space inside a product is as big as the space between products, so the price looks like it belongs to the <b>next</b> picture!', 'المسافة جوه المنتج قد المسافة بين المنتجات، فالسعر يبان كأنه تبع الصورة اللي <b>بعده</b>!', 'warn'); }
+    if (st.ig <= 12) light(1);
+    if (st.og >= 30) light(2);
+    if (grouped()) { if (!st.box) light(4); setTip('✅ <b>Grouped:</b> image, name and price sit close together, with clear margins between products.' + (st.box ? '' : ' No boxes needed!'), 'الصورة والاسم والسعر قريبين من بعض، وفيه مسافة واضحة بين المنتجات.' + (st.box ? '' : ' ومن غير صناديق كمان!'), 'good'); }
+    else if (st.ig < st.og) setTip('🙂 Getting better. Make the inside space even <b>smaller</b> and the space between products <b>bigger</b>.', 'بيتحسّن. صغّر المسافة جوه المنتج أكتر، وكبّر المسافة بين المنتجات.', '');
+  }
+  $('#pIg').oninput = e => { st.ig = +e.target.value; st.touched = true; render(); check(); };
+  $('#pOg').oninput = e => { st.og = +e.target.value; st.touched = true; render(); check(); };
+  $('#pBox').onclick = () => { st.box = !st.box; st.touched = true; render(); check(); };
+  $$('[data-pre]').forEach(b => b.onclick = () => { st.touched = true; Object.assign(st, b.dataset.pre === 'good' ? { ig: 6, og: 40, box: false } : { ig: 34, og: 6, box: false }); render(); check(); });
+  let hlT = null;
+  $('#pWhich').onclick = () => {
+    const d = $('.prod[data-i="1"]'); $$('.prod').forEach(p => p.classList.remove('hl')); d.classList.add('hl');
+    clearTimeout(hlT); hlT = setTimeout(() => d.classList.remove('hl'), 2500);
+    st.touched = true;
+    if (grouped()) setTip('✅ Easy: the Drone\'s price <b>$65</b> is right under its name.', 'سهلة: سعر الدرون $65 تحت اسمه على طول.', 'good');
+    else { light(0); setTip('🤔 Is the Drone <b>$65</b>, or is that the price of the keyboard under it? Hard to tell!', 'الدرون بـ $65 ولا ده سعر الكيبورد اللي تحته؟ صعب تعرف!', 'warn'); }
+  };
+  let glT = null;
+  $('#pGlance').onclick = () => {
+    const pg = $('#pg'); const ov = document.createElement('div'); ov.className = 'glance'; pg.appendChild(ov);
+    ov.innerHTML = 'Get ready… look at the products for 1 second!' + AR('استعد… بص على المنتجات لمدة ثانية واحدة!', 'c');
+    clearTimeout(glT);
+    glT = setTimeout(() => { ov.style.display = 'none';
+      glT = setTimeout(() => { ov.style.display = 'flex';
+        ov.innerHTML = `How many products did you see?${AR('شفت كام منتج؟', 'c')}<div class="opts">${[4, 6, 9, 18].map(n => `<button data-n="${n}">${n}</button>`).join('')}</div>`;
+        $$('button', ov).forEach(b => b.onclick = () => {
+          const ok = b.dataset.n === '6';
+          ov.innerHTML = (ok ? '✅ Yes, 6 products!' : '❌ It was 6 products.') + (grouped() ? AR('لما المنتجات متجمّعة، بتعدّها بسرعة من أول نظرة.', 'c') : AR('لما المسافات غلط، صعب تشوف كل منتج كمجموعة واحدة. جرّب تاني بعد ما تجمّعهم.', 'c'));
+          if (grouped()) light(3);
+          setTimeout(() => ov.remove(), 2200);
+        });
+      }, 1000);
+    }, 1400);
+  };
+  onCleanup(() => { clearTimeout(hlT); clearTimeout(glT); });
+  render();
+}
+
+/* =========================================================
+   QUIZ (random order, never the same answer twice in a row)
+   ========================================================= */
+const bar = (x, y, w, h, c, r = 4) => `<i style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;background:${c};border-radius:${r}px"></i>`;
+const MUTED = 'var(--pg-line)', TEXT = 'var(--pg-muted)';
+const TH = {
+  cBad: () => `<div class="th">${bar(16, 16, 120, 9, TEXT)}${bar(16, 32, 180, 7, MUTED)}${bar(16, 44, 170, 7, MUTED)}${bar(16, 56, 150, 7, MUTED)}${bar(16, 84, 60, 22, MUTED, 8)}${bar(84, 84, 60, 22, MUTED, 8)}</div>`,
+  cGood: () => `<div class="th">${bar(16, 12, 150, 18, 'var(--pg-text)')}${bar(16, 40, 180, 6, MUTED)}${bar(16, 51, 170, 6, MUTED)}${bar(16, 62, 150, 6, MUTED)}${bar(16, 84, 70, 24, 'var(--C)', 8)}${bar(94, 84, 60, 24, MUTED, 8)}</div>`,
+  rBad: () => `<div class="th">${bar(10, 14, 56, 12, '#DC2626')}${bar(78, 18, 40, 6, '#16A34A')}${bar(148, 10, 62, 16, '#2563EB')}${[0, 1, 2].map(k => bar(10, 40 + k * 14, 50, 6, MUTED) + bar(78, 40 + k * 14, 56, 6, MUTED) + bar(148, 40 + k * 14, 52, 6, MUTED)).join('')}${bar(10, 92, 40, 16, '#F59E0B', 0)}${bar(78, 92, 46, 16, 'transparent;border:2px solid var(--pg-text)', 10)}${bar(148, 92, 50, 16, '#10B981', 99)}</div>`,
+  rGood: () => `<div class="th">${[10, 78, 148].map(x => bar(x, 14, 56, 12, 'var(--R)') + [0, 1, 2].map(k => bar(x, 40 + k * 14, 6, 6, 'var(--R)', 2) + bar(x + 10, 40 + k * 14, 44, 6, MUTED)).join('') + bar(x, 92, 50, 16, 'var(--R)', 6)).join('')}</div>`,
+  aBad: () => `<div class="th">${bar(60, 12, 110, 12, TEXT)}${bar(30, 32, 140, 7, MUTED)}${bar(90, 46, 100, 30, 'var(--A)', 8)}${bar(16, 84, 150, 7, MUTED)}${bar(120, 102, 70, 16, 'var(--A)', 8)}</div>`,
+  aGood: () => `<div class="th">${bar(18, 12, 110, 12, TEXT)}${bar(18, 32, 140, 7, MUTED)}${bar(18, 46, 100, 30, 'var(--A)', 8)}${bar(18, 84, 150, 7, MUTED)}${bar(18, 102, 70, 16, 'var(--A)', 8)}</div>`,
+  pBad: () => `<div class="th">${[0, 1, 2].map(k => { const x = 14 + k * 66; return bar(x, 8, 60, 24, MUTED, 6) + bar(x, 50, 44, 6, TEXT) + bar(x, 84, 26, 6, 'var(--P)'); }).join('')}${[0, 1, 2].map(k => bar(14 + k * 66, 100, 60, 24, MUTED, 6)).join('')}</div>`,
+  pGood: () => `<div class="th">${[0, 1, 2].map(k => { const x = 12 + k * 70; return bar(x, 14, 56, 34, MUTED, 6) + bar(x, 54, 44, 6, TEXT) + bar(x, 64, 26, 6, 'var(--P)'); }).join('')}${[0, 1, 2].map(k => bar(12 + k * 70, 94, 56, 30, MUTED, 6)).join('')}</div>`
+};
+const LETTERS = ORDER.map(p => `<span class="L">${PR[p].L}</span>${PR[p].name}<span class="ar c">${PR[p].ar}</span>`);
+const LET = { options: LETTERS, optK: ORDER.map(p => PR[p].k), big: true, cols: 4, fixed: true };
+const TF = { options: ['○ True<span class="ar c">صح</span>', '× False<span class="ar c">غلط</span>'], big: true, cols: 2, fixed: true };
+const visQ = (p, prompt, ar, good, bad, ex, arEx) => ({ tag: PR[p].name + ' · ' + PR[p].ar, k: PR[p].k, prompt, ar, options: [`${TH[good]()}<span>Design 1</span>`, `${TH[bad]()}<span>Design 2</span>`], answer: 0, cols: 2, vis: true, explain: ex, arEx });
+function quizQuestions() {
+  const which = [
+    ['Make headings large and bold', 'نخلّي العناوين كبيرة وعريضة', 'c'],
+    ['Use an accent color for the Buy button', 'نستخدم لون مميّز لزرار الشراء', 'c'],
+    ['Use the same heading color, size and font on every page', 'نفس لون وحجم وخط العناوين في كل صفحة', 'r'],
+    ['Match the design of bullet point icons', 'نخلّي أيقونات النقاط شكلها واحد', 'r'],
+    ['Align the left edges of text and images precisely', 'نظبط الحافة الشمال للكلام والصور بالظبط', 'a'],
+    ['Choose one rule: center or left alignment', 'نختار قاعدة واحدة: في النص أو على الشمال', 'a'],
+    ['Group product images, names and prices together', 'نجمّع صورة المنتج واسمه وسعره مع بعض', 'p'],
+    ['Leave spacing (margins) between items', 'نسيب مسافات بين العناصر', 'p']
+  ].map(([en, ar, p]) => ({ tag: 'Which principle? · أنهي مبدأ؟', prompt: en, ar, ...LET, answer: ORDER.indexOf(p), explain: `This is <b>${PR[p].name}</b>.`, arEx: `ده مبدأ ${PR[p].ar}.` }));
+  const vis = [
+    visQ('c', 'Which page shows the most important things clearly?', 'أنهي صفحة بتوضّح أهم الحاجات أحسن؟', 'cGood', 'cBad', 'Design 1 has a big bold heading and an accent Buy button.', 'تصميم 1 فيه عنوان كبير وعريض، وزرار شراء بلون مميّز.'),
+    visQ('r', 'Which website feels consistent from page to page?', 'أنهي موقع متناسق من صفحة للتانية؟', 'rGood', 'rBad', 'Design 1 repeats the same headings, bullets and buttons.', 'تصميم 1 بيكرّر نفس العناوين والنقاط والأزرار.'),
+    visQ('a', 'Which card is better aligned?', 'أنهي كارت محاذاته أحسن؟', 'aGood', 'aBad', 'In Design 1 every element starts on the same left edge.', 'في تصميم 1 كل العناصر بتبدأ من نفس الحافة الشمال.'),
+    visQ('p', 'In which shop is it easier to see which price belongs to which product?', 'في أنهي محل أسهل تعرف أنهي سعر تبع أنهي منتج؟', 'pGood', 'pBad', 'Design 1 groups image, name and price, with space between products.', 'تصميم 1 بيجمّع الصورة والاسم والسعر، وفيه مسافة بين المنتجات.')
+  ];
+  const more = [
+    { tag: 'True or false? · صح ولا غلط؟', prompt: '“If I make everything bold and red, the important part stands out more.”', ar: '“لو خلّيت كل حاجة عريضة وحمرا، الجزء المهم هيبان أكتر.”', ...TF, answer: 1, explain: 'If everything shouts, nothing stands out. Contrast needs differences.', arEx: 'لو كل حاجة بتزعّق، مفيش حاجة هتبان. التباين محتاج اختلاف.' },
+    { tag: 'True or false? · صح ولا غلط؟', prompt: '“Repetition helps users navigate a website without getting lost.”', ar: '“التكرار بيساعد المستخدم يتنقّل في الموقع من غير ما يتوه.”', ...TF, answer: 0, explain: 'Same menu, headings and buttons everywhere = easy to navigate.', arEx: 'نفس القائمة والعناوين والأزرار في كل مكان، فالتنقّل بيبقى سهل.' },
+    { tag: 'True or false? · صح ولا غلط؟', prompt: '“Center alignment is always wrong.”', ar: '“المحاذاة في النص دايمًا غلط.”', ...TF, answer: 1, explain: 'Center is fine if you use it consistently. Mixing is the problem.', arEx: 'المحاذاة في النص تنفع لو ثابتة. المشكلة في الخلط.' },
+    { tag: 'CRAP', prompt: 'What do the letters <b>C R A P</b> stand for?', ar: 'الحروف C R A P اختصار لإيه؟', options: ['Contrast · Repetition · Alignment · Proximity', 'Color · Rhythm · Animation · Pictures', 'Center · Right · Above · Position', 'Code · Run · Apply · Publish'], answer: 0, explain: 'Contrast, Repetition, Alignment, Proximity.', arEx: 'التباين، التكرار، المحاذاة، التقارب.' },
+    { tag: 'Proximity · التقارب', prompt: 'Why do we put related information close together?', ar: 'ليه بنحط المعلومات اللي ليها علاقة ببعض قريبة من بعض؟', options: ['So it is seen as one group at a glance', 'To make the page longer', 'To use more colors', 'So search engines find it'], answer: 0, explain: 'Closeness = belonging together.', arEx: 'القُرب معناه إنهم مجموعة واحدة.' }
+  ];
+  // 5 "which principle", all 4 visual, 3 extra = 12, mixed in random order
+  return [...shuffle(which).slice(0, 5), ...vis, ...shuffle(more).slice(0, 3)];
+}
+const answerKey = q => q.fixed ? q.options[q.answer] : null;
+function arrange(qs) {
+  let best = null;
+  for (let t = 0; t < 60; t++) {
+    const pool = shuffle(qs), out = [];
+    while (pool.length) { const last = out.length ? answerKey(out[out.length - 1]) : null; let k = pool.findIndex(q => { const a = answerKey(q); return a === null || a !== last; }); if (k < 0) k = 0; out.push(pool.splice(k, 1)[0]); }
+    let rep = 0; for (let k = 1; k < out.length; k++) { const a = answerKey(out[k]); if (a !== null && a === answerKey(out[k - 1])) rep++; }
+    if (!best || rep < best.rep) best = { out, rep }; if (!rep) break;
+  }
+  return best.out;
+}
+function screenQuiz() {
+  const questions = arrange(quizQuestions());
+  let i = 0, mistakes = 0, lastPos = -1; const results = [];
+  app.innerHTML = `<div class="screen">${topBar(null)}<div class="quiz" id="qz"></div></div>`;
+  wireChrome();
+  const qz = $('#qz');
+  function show() {
+    if (i >= questions.length) return finish();
+    const q = questions[i];
+    let list = q.options.map((o, k) => ({ o, k }));
+    if (!q.fixed) { const base = list; for (let t = 0; t < 12; t++) { list = shuffle(base); if (list.findIndex(x => x.k === q.answer) !== lastPos) break; } }
+    lastPos = list.findIndex(x => x.k === q.answer);
+    qz.innerHTML = `<div class="qtop"><b style="font-family:var(--display);font-size:1.15rem">🎯 Quick Quiz</b>
+        <div class="dots">${questions.map((_, k) => `<span class="${k < i ? (results[k] ? 'done' : 'bad') : k === i ? 'now' : ''}"></span>`).join('')}</div>
+        <div class="miss">Question ${i + 1}/${questions.length} · Mistakes: <b>${mistakes}</b></div></div>
+      <div class="panel qcard"><div class="qin" style="${q.k ? '--k:' + q.k : ''}">
+        <div class="qtag">${q.tag}</div>
+        <h2 class="qprompt">${q.prompt}${AR(q.ar)}</h2>
+        <div class="opts ${q.cols ? 'c' + q.cols : ''}" ${q.vis ? 'style="max-width:760px"' : ''}>${list.map(({ o, k }, j) => `<button class="opt ${q.big ? 'big' : ''} ${q.vis ? 'vis' : ''}" data-k="${k}" ${q.optK ? `style="--k:${q.optK[k]}"` : ''}>${q.big || q.vis ? '' : `<span class="k">${'ABCD'[j]}</span>`}<span>${o}</span></button>`).join('')}</div>
+        <div class="qfoot"><div class="qfeed" id="qf" hidden></div><div class="qnext" id="qn" hidden><button class="btn primary">${i === questions.length - 1 ? 'See results 🏁' : 'Next →'}</button></div></div>
+      </div></div>`;
+    $$('.opt', qz).forEach(b => b.onclick = () => {
+      const k = +b.dataset.k, ok = k === q.answer;
+      $$('.opt', qz).forEach(x => x.disabled = true);
+      if (ok) b.classList.add('right'); else { b.classList.add('wrong'); $(`.opt[data-k="${q.answer}"]`, qz).classList.add('right'); mistakes++; }
+      results[i] = ok;
+      const f = $('#qf'); f.hidden = false; f.className = 'qfeed' + (ok ? '' : ' bad');
+      f.innerHTML = `<b>${ok ? '✓ Correct!' : '✗ Not quite.'}</b> ${q.explain || ''}${AR((ok ? 'إجابة صحيحة! ' : 'مش بالظبط. ') + (q.arEx || ''))}`;
+      const n = $('#qn'); n.hidden = false; const nb = $('button', n); nb.onclick = () => { i++; show(); }; nb.focus({ preventScroll: true });
+    });
+  }
+  function finish() {
+    const stars = mistakes <= 1 ? 3 : mistakes <= 3 ? 2 : 1;
+    Store.set('stars', Math.max(Store.get('stars', 0), stars));
+    const msg = stars === 3 ? ['Design master! 🎉', 'خبير تصميم!'] : stars === 2 ? ['Great job! 👏', 'شغل جميل!'] : ['Good try! 💪', 'محاولة حلوة! جرّب تاني'];
+    qz.innerHTML = `<div class="panel result" style="flex:1">
+      <div class="big">${'★'.repeat(stars)}<span style="color:var(--line)">${'★'.repeat(3 - stars)}</span></div>
+      <h2>${msg[0]}${AR(msg[1], 'c')}</h2>
+      <p style="font-weight:700;color:var(--soft);margin:0">${results.filter(Boolean).length} / ${questions.length} correct · ${mistakes} mistake${mistakes === 1 ? '' : 's'}${AR(`${results.filter(Boolean).length} من ${questions.length} صح`, 'c')}</p>
+      <div class="row"><button class="btn" id="again">↺ Try again · حاول تاني</button><button class="btn" data-go="#home">🏠 Home</button></div></div>`;
+    wireChrome(); $('#again').onclick = screenQuiz;
+  }
+  show();
+}
+
+/* =========================================================
+   ROUTER + PRESENTATION MODE + KEYS
+   ========================================================= */
+const ROUTES = { home: screenHome, c: screenC, r: screenR, a: screenA, p: screenP, quiz: screenQuiz };
+function route() {
+  cleanups.forEach(f => { try { f(); } catch (e) {} }); cleanups = []; lastCode = {};
+  (ROUTES[location.hash.slice(1)] || screenHome)();
+  window.scrollTo(0, 0);
+}
+window.addEventListener('hashchange', route);
+function fitStage() {
+  const pres = innerWidth >= 900 && innerWidth / innerHeight > 1.15;
+  document.documentElement.classList.toggle('pres', pres);
+  app.style.transform = pres ? `translate(-50%, -50%) scale(${Math.min(innerWidth / 1920, innerHeight / 1080)})` : '';
+}
+window.addEventListener('resize', fitStage);
+document.addEventListener('fullscreenchange', () => setTimeout(fitStage, 50));
+const SLIDES = Object.keys(ROUTES);
+function stepSlide(d) {
+  const cur = Math.max(0, SLIDES.indexOf(location.hash.slice(1) || 'home'));
+  location.hash = '#' + SLIDES[Math.min(SLIDES.length - 1, Math.max(0, cur + d))];
+}
+document.addEventListener('keydown', e => {
+  const t = e.target;
+  if (t && (t.tagName === 'TEXTAREA' || (t.tagName === 'INPUT' && t.type !== 'range') || t.isContentEditable)) return;
+  if (e.key === 'PageDown' || (e.key === 'ArrowRight' && t.type !== 'range')) { e.preventDefault(); stepSlide(1); }
+  else if (e.key === 'PageUp' || (e.key === 'ArrowLeft' && t.type !== 'range')) { e.preventDefault(); stepSlide(-1); }
+  else if (e.key === 'f' || e.key === 'F5') { e.preventDefault(); $('#fsBtn')?.click(); }
+  else if (e.key === 't' || e.key === 'T') setTheme(curTheme() === 'dark' ? 'light' : 'dark');
+});
+$('#navPrev').onclick = () => stepSlide(-1);
+$('#navNext').onclick = () => stepSlide(1);
+fitStage();
+route();
+</script>
+</body>
+</html>
