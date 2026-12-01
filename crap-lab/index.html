@@ -75,6 +75,21 @@ html.pres .slideNav{display:flex;position:fixed;right:14px;bottom:12px;gap:6px;z
 html.pres .slideNav:hover{opacity:1}
 .slideNav button{width:38px;height:38px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--text);cursor:pointer;font-size:16px}
 
+/* normal (not presenting) on a big enough window: fill the window, no page scroll */
+@media (min-width:900px) and (min-height:620px){
+  html:not(.pres) .screen{height:100vh;height:100dvh}
+  html:not(.pres) .screen > .work, html:not(.pres) .screen > .quiz{flex:1;min-height:0}
+  html:not(.pres) .work > *{min-height:0}
+  html:not(.pres) .home .tbl{flex:1;min-height:0;overflow:auto}
+  html:not(.pres) .home .tbl .row:not(.head){flex:1}
+}
+@media (max-width:899px){
+  .work.learn{display:flex;flex-direction:column}
+  .rightCol{display:flex;flex-direction:column}
+  .leftCol .browser{min-height:0}
+  .pg{overflow:visible}
+  .top .crumb{flex-basis:100%}
+}
 /* ================= COMMON UI ================= */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:.4em;font-family:var(--display);font-weight:700;font-size:1rem;padding:.45em 1em;border-radius:12px;border:2px solid var(--line);background:var(--panel2);cursor:pointer;transition:transform .12s,border-color .2s,background .2s;line-height:1.1;color:var(--text)}
 .btn:hover{transform:translateY(-2px);border-color:var(--soft)}
@@ -320,6 +335,19 @@ html.pres .home .tbl .row:not(.head){flex:1}
 /* mini thumbnails used as visual answers */
 .th{position:relative;width:220px;height:130px;border-radius:14px;background:var(--pg-bg);border:1.5px solid var(--pg-line);overflow:hidden}
 .th i{position:absolute;display:block;border-radius:4px}
+/* demos adapt to the width they get (phones, narrow windows) — kept last so it wins */
+.pg{container-type:inline-size}
+@container (max-width:620px){
+  .cdemo .hero2{grid-template-columns:1fr;gap:16px;padding:20px}
+  .cdemo .img{max-width:200px;width:100%;margin:0 auto;font-size:5rem}
+  .cdemo .feat{grid-template-columns:1fr;padding:0 20px 20px}
+  .rdemo .rbody{padding:20px}
+  .pdemo{padding:16px}
+  .pgrid{grid-template-columns:repeat(2,1fr)}
+  .acv{width:94%;padding:18px}
+  .acv .im{width:200px}
+}
+
 </style>
 </head>
 <body>
@@ -350,6 +378,7 @@ function setTheme(t) {
   window.dispatchEvent(new Event('themechange'));
 }
 const curTheme = () => document.documentElement.getAttribute('data-theme') || 'dark';
+const presentBtnHTML = () => `<button class="btn small ghost" data-present title="Presentation mode: a 16:9 slide that fills the screen">📽️ Present</button>`;
 const themeBtnHTML = () => `<button class="btn small ghost themeBtn" data-theme-toggle title="Dark / Light (T)">${curTheme() === 'dark' ? '☀️ Light' : '🌙 Dark'}</button>`;
 
 /* ---------- principles ---------- */
@@ -399,13 +428,15 @@ function topBar(p) {
     <button class="btn small ghost" data-go="#home">← Home</button>
     <div class="crumb"><small>CRAP Design Principles${P ? ' · ' + (ORDER.indexOf(p) + 1) + ' of 4' : ''}</small><b>${P ? `<span class="L" style="${kvars(p)}">${P.L}</span> ${P.name} <span class="ar inl">${P.ar}</span>` : '🎯 Quick Quiz <span class="ar inl">أسئلة سريعة</span>'}</b></div>
     ${P ? `<div class="seg">${ORDER.map(q => `<button data-go="#${q}" class="${q === p ? 'on' : ''}" style="${q === p ? 'background:' + PR[q].k : ''}">${PR[q].L}</button>`).join('')}<button data-go="#quiz">🎯 Quiz</button></div>` : ''}
-    ${themeBtnHTML()}
+    ${themeBtnHTML()}${presentBtnHTML()}
     <button class="btn small ghost" id="fsBtn" title="Full screen (F)">⛶</button>
   </header>`;
 }
 function wireChrome() {
   $$('[data-go]').forEach(b => b.onclick = () => { location.hash = b.dataset.go; });
   $$('[data-theme-toggle]').forEach(b => b.onclick = () => setTheme(curTheme() === 'dark' ? 'light' : 'dark'));
+  $$('[data-present]').forEach(b => b.onclick = () => { const on = document.documentElement.classList.contains('pres'); presentOn = !on; Store.set('present', presentOn); if (on && document.fullscreenElement) document.exitFullscreen?.(); fitStage(); });
+  if (typeof fitStage === 'function') fitStage();
   const fs = $('#fsBtn');
   if (fs) fs.onclick = () => { if (!document.fullscreenElement) document.documentElement.requestFullscreen?.(); else document.exitFullscreen?.(); };
 }
@@ -462,7 +493,7 @@ function screenHome() {
     <div class="hero">
       <div style="flex:1"><h1><span><b>C</b><b>R</b><b>A</b><b>P</b></span> Design Lab</h1>
         <p>Four simple principles that make any page look clear and professional. Open each one, play with the design, and watch it get better.${AR('أربع مبادئ بسيطة بتخلّي أي صفحة شكلها واضح واحترافي. افتح كل مبدأ، والعب في التصميم، وشوفه بيتحسّن قدامك.')}</p></div>
-      <div class="top">${themeBtnHTML()}<button class="btn small ghost" id="fsBtn" title="Full screen (F)">⛶</button></div>
+      <div class="top">${themeBtnHTML()}${presentBtnHTML()}<button class="btn small ghost" id="fsBtn" title="Full screen (F)">⛶</button></div>
     </div>
     <div class="tbl">
       <div class="row head"><div>Principle</div><div>Description (purpose)</div><div>Specific techniques and examples</div><div></div></div>
@@ -912,8 +943,10 @@ function route() {
   window.scrollTo(0, 0);
 }
 window.addEventListener('hashchange', route);
+let presentOn = Store.get('present', false);
 function fitStage() {
-  const pres = innerWidth >= 900 && innerWidth / innerHeight > 1.15;
+  const pres = (presentOn || !!document.fullscreenElement) && innerWidth >= 900 && innerWidth / innerHeight > 1.15;
+  $$('[data-present]').forEach(b => { b.classList.toggle('on', pres); b.textContent = pres ? '📽️ Exit present' : '📽️ Present'; });
   document.documentElement.classList.toggle('pres', pres);
   app.style.transform = pres ? `translate(-50%, -50%) scale(${Math.min(innerWidth / 1920, innerHeight / 1080)})` : '';
 }
