@@ -75,6 +75,21 @@ html.pres .slideNav{display:flex;position:fixed;right:14px;bottom:12px;gap:6px;z
 html.pres .slideNav:hover{opacity:1}
 .slideNav button{width:38px;height:38px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--text);cursor:pointer;font-size:16px}
 
+/* normal (not presenting) on a big enough window: fill the window, no page scroll */
+@media (min-width:900px) and (min-height:620px){
+  html:not(.pres) .screen{height:100vh;height:100dvh}
+  html:not(.pres) .screen > .work, html:not(.pres) .screen > .quiz{flex:1;min-height:0}
+  html:not(.pres) .work > *{min-height:0}
+  html:not(.pres) .home .tbl{flex:1;min-height:0;overflow:auto}
+  html:not(.pres) .home .tbl .row:not(.head){flex:1}
+}
+@media (max-width:899px){
+  .work.learn{display:flex;flex-direction:column}
+  .rightCol{display:flex;flex-direction:column}
+  .leftCol .browser{min-height:0}
+  .pg{overflow:visible}
+  .top .crumb{flex-basis:100%}
+}
 /* ================= COMMON UI ================= */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:.4em;font-family:var(--display);font-weight:700;font-size:1rem;padding:.45em 1em;border-radius:12px;border:2px solid var(--line);background:var(--panel2);cursor:pointer;transition:transform .12s,border-color .2s,background .2s;line-height:1.1;color:var(--text)}
 .btn:hover{transform:translateY(-2px);border-color:var(--soft)}
@@ -160,7 +175,8 @@ i.sel{color:var(--c-sel)} i.pr{color:var(--c-pr)} i.n{color:var(--c-n)} i.s{colo
 .tbl{border-radius:20px;overflow:hidden;border:1.5px solid var(--line);background:var(--panel);box-shadow:var(--shadow);display:flex;flex-direction:column}
 .tbl .row{display:grid;grid-template-columns:15em 1.15fr 1.25fr 9.5em;border-top:1.5px solid var(--line)}
 .tbl .row.head{background:var(--head);color:var(--headText);border-top:0;font-family:var(--display);font-weight:700;font-size:.95rem}
-.tbl .row.head > div{padding:12px 18px}
+.tbl .row.head > div{padding:10px 18px}
+.tbl .hd-ar{display:block;font-family:var(--arabic);font-weight:600;font-size:.8em;opacity:.8;direction:rtl;text-align:left}
 .tbl .row > div{padding:14px 18px;display:flex;flex-direction:column;justify-content:center}
 .tbl .row .pc{background:var(--kb)}
 .tbl .row .pc .L{font-size:2.6rem}
@@ -320,6 +336,19 @@ html.pres .home .tbl .row:not(.head){flex:1}
 /* mini thumbnails used as visual answers */
 .th{position:relative;width:220px;height:130px;border-radius:14px;background:var(--pg-bg);border:1.5px solid var(--pg-line);overflow:hidden}
 .th i{position:absolute;display:block;border-radius:4px}
+/* demos adapt to the width they get (phones, narrow windows) — kept last so it wins */
+.pg{container-type:inline-size}
+@container (max-width:620px){
+  .cdemo .hero2{grid-template-columns:1fr;gap:16px;padding:20px}
+  .cdemo .img{max-width:200px;width:100%;margin:0 auto;font-size:5rem}
+  .cdemo .feat{grid-template-columns:1fr;padding:0 20px 20px}
+  .rdemo .rbody{padding:20px}
+  .pdemo{padding:16px}
+  .pgrid{grid-template-columns:repeat(2,1fr)}
+  .acv{width:94%;padding:18px}
+  .acv .im{width:200px}
+}
+
 </style>
 </head>
 <body>
@@ -350,27 +379,30 @@ function setTheme(t) {
   window.dispatchEvent(new Event('themechange'));
 }
 const curTheme = () => document.documentElement.getAttribute('data-theme') || 'dark';
+const presentBtnHTML = () => `<button class="btn small ghost" data-present title="Presentation mode: a 16:9 slide that fills the screen">📽️ Present</button>`;
 const themeBtnHTML = () => `<button class="btn small ghost themeBtn" data-theme-toggle title="Dark / Light (T)">${curTheme() === 'dark' ? '☀️ Light' : '🌙 Dark'}</button>`;
 
 /* ---------- principles ---------- */
 const PR = {
   c: { L: 'C', name: 'Contrast', ar: 'التباين', k: 'var(--C)', kb: 'var(--Cbg)',
     desc: 'Make the priority of information clear and immediately highlight the most important elements',
-    descAr: 'نوضّح أولوية المعلومات، ونبرز أهم العناصر من أول نظرة.',
-    tech: [['Make headings large and bold to differentiate them from body text', 'نخلّي العناوين كبيرة وعريضة عشان تبان مختلفة عن الكلام العادي'], ['Use accent colors for important buttons (e.g., purchase)', 'نستخدم لون مميّز للأزرار المهمة (زي زرار الشراء)']] },
+    descAr: 'جعل أولوية المعلومات واضحة وإبراز أهم العناصر فورًا',
+    tech: [['Make headings large and bold to differentiate them from body text', 'اجعل العناوين واضحة مقارنة بالنص'], ['Use accent colors for important buttons (e.g., purchase)', 'استخدم تباينًا واضحًا للأزرار المهمة مع مراعاة سهولة القراءة وعدم الاعتماد على اللون وحده']] },
   r: { L: 'R', name: 'Repetition', ar: 'التكرار', k: 'var(--R)', kb: 'var(--Rbg)',
     desc: 'Repeat specific characteristics so that the whole design has consistency, allowing users to navigate without getting lost',
-    descAr: 'نكرّر نفس الخصائص في التصميم كله عشان يبقى متناسق، والمستخدم يتنقّل من غير ما يتوه.',
-    tech: [['Standardize the color, size, and font of headings on each page', 'نوحّد لون وحجم وخط العناوين في كل صفحة'], ['Match the design of bullet point icons', 'نخلّي شكل أيقونات النقاط واحد']] },
+    descAr: 'تكرار خصائص معينة لتحقيق الاتساق في التصميم ككل، مما يتيح للمستخدمين التنقل دون تشتت',
+    tech: [['Standardize the color, size, and font of headings on each page', 'وحّد اللون والحجم والخط للعناوين في كل صفحة'], ['Match the design of bullet point icons', 'طابق تصميم أيقونات النقاط']] },
   a: { L: 'A', name: 'Alignment', ar: 'المحاذاة', k: 'var(--A)', kb: 'var(--Abg)',
     desc: 'Align the position of each element to a common baseline, giving order to the entire screen',
-    descAr: 'نرصّ كل العناصر على خط واحد مشترك، فالشاشة كلها تبان منظّمة.',
-    tech: [['Align the left edges of text and images precisely', 'نظبط الحافة الشمال للكلام والصور على نفس الخط بالظبط'], ['Make a consistent rule for whether to use center or left alignment', 'نختار قاعدة ثابتة: يا كله في النص، يا كله على الشمال']] },
+    descAr: 'محاذاة موضع كل عنصر إلى خط أساس مشترك، مما يمنح الشاشة بأكملها نظامًا',
+    tech: [['Align the left edges of text and images precisely', 'حاذِ العناصر حسب اتجاه اللغة وشبكة التصميم؛ ففي العربية يكون اتجاه النص الأساسي من اليمين إلى اليسار'], ['Make a consistent rule for whether to use center or left alignment', 'استخدم قواعد محاذاة متسقة']] },
   p: { L: 'P', name: 'Proximity', ar: 'التقارب', k: 'var(--P)', kb: 'var(--Pbg)',
     desc: 'Place related information close together so that it can be perceived as a single group at a glance',
-    descAr: 'نحط المعلومات اللي ليها علاقة ببعض قريبة من بعض، فتتشاف كمجموعة واحدة من أول نظرة.',
-    tech: [['Group product images, names, and prices together', 'نجمّع صورة المنتج واسمه وسعره مع بعض'], ['Leave appropriate spacing (margins) between items', 'نسيب مسافات مناسبة بين كل عنصر والتاني']] }
+    descAr: 'وضع المعلومات المرتبطة قريبة من بعضها حتى تُدرك كمجموعة واحدة من أول نظرة',
+    tech: [['Group product images, names, and prices together', 'اجمع صور المنتجات وأسماءها وأسعارها معًا'], ['Leave appropriate spacing (margins) between items', 'اترك مسافات مناسبة (هوامش) بين العناصر']] }
 };
+/* "What we discover" uses the book's own sentences: technique 1, technique 2, then the purpose */
+const bookPoints = p => [PR[p].tech[0], PR[p].tech[1], [PR[p].desc, PR[p].descAr]];
 const ORDER = ['c', 'r', 'a', 'p'];
 const kvars = p => `--k:${PR[p].k};--kb:${PR[p].kb}`;
 
@@ -399,13 +431,15 @@ function topBar(p) {
     <button class="btn small ghost" data-go="#home">← Home</button>
     <div class="crumb"><small>CRAP Design Principles${P ? ' · ' + (ORDER.indexOf(p) + 1) + ' of 4' : ''}</small><b>${P ? `<span class="L" style="${kvars(p)}">${P.L}</span> ${P.name} <span class="ar inl">${P.ar}</span>` : '🎯 Quick Quiz <span class="ar inl">أسئلة سريعة</span>'}</b></div>
     ${P ? `<div class="seg">${ORDER.map(q => `<button data-go="#${q}" class="${q === p ? 'on' : ''}" style="${q === p ? 'background:' + PR[q].k : ''}">${PR[q].L}</button>`).join('')}<button data-go="#quiz">🎯 Quiz</button></div>` : ''}
-    ${themeBtnHTML()}
+    ${themeBtnHTML()}${presentBtnHTML()}
     <button class="btn small ghost" id="fsBtn" title="Full screen (F)">⛶</button>
   </header>`;
 }
 function wireChrome() {
   $$('[data-go]').forEach(b => b.onclick = () => { location.hash = b.dataset.go; });
   $$('[data-theme-toggle]').forEach(b => b.onclick = () => setTheme(curTheme() === 'dark' ? 'light' : 'dark'));
+  $$('[data-present]').forEach(b => b.onclick = () => { const on = document.documentElement.classList.contains('pres'); presentOn = !on; Store.set('present', presentOn); if (on && document.fullscreenElement) document.exitFullscreen?.(); fitStage(); });
+  if (typeof fitStage === 'function') fitStage();
   const fs = $('#fsBtn');
   if (fs) fs.onclick = () => { if (!document.fullscreenElement) document.documentElement.requestFullscreen?.(); else document.exitFullscreen?.(); };
 }
@@ -462,10 +496,10 @@ function screenHome() {
     <div class="hero">
       <div style="flex:1"><h1><span><b>C</b><b>R</b><b>A</b><b>P</b></span> Design Lab</h1>
         <p>Four simple principles that make any page look clear and professional. Open each one, play with the design, and watch it get better.${AR('أربع مبادئ بسيطة بتخلّي أي صفحة شكلها واضح واحترافي. افتح كل مبدأ، والعب في التصميم، وشوفه بيتحسّن قدامك.')}</p></div>
-      <div class="top">${themeBtnHTML()}<button class="btn small ghost" id="fsBtn" title="Full screen (F)">⛶</button></div>
+      <div class="top">${themeBtnHTML()}${presentBtnHTML()}<button class="btn small ghost" id="fsBtn" title="Full screen (F)">⛶</button></div>
     </div>
     <div class="tbl">
-      <div class="row head"><div>Principle</div><div>Description (purpose)</div><div>Specific techniques and examples</div><div></div></div>
+      <div class="row head"><div>Principle<span class="hd-ar">المبدأ</span></div><div>Description (purpose)<span class="hd-ar">الوصف (الغرض)</span></div><div>Specific techniques and examples<span class="hd-ar">تقنيات أو أمثلة محددة</span></div><div></div></div>
       ${ORDER.map(p => { const P = PR[p]; const done = Store.get('done-' + p, false); return `<div class="row" style="${kvars(p)}">
         <div class="pc"><span class="L">${P.L}</span><b>${P.name}</b><span class="ar">${P.ar}</span></div>
         <div class="ds">${P.desc}${AR(P.descAr)}</div>
@@ -485,13 +519,7 @@ function screenHome() {
    ========================================================= */
 function screenC() {
   const st = { size: 16, bold: false, accent: false, shout: false };
-  const pts = [
-    ['A <b>large</b> heading shows what matters most first.', 'العنوان <b>الكبير</b> بيوضّح إيه أهم حاجة من أول نظرة.'],
-    ['A <b>bold</b> heading is clearly different from the body text.', 'العنوان <b>العريض</b> بيبان مختلف بوضوح عن الكلام العادي.'],
-    ['An <b>accent color</b> on the important button (Buy) catches the eye.', '<b>اللون المميّز</b> على الزرار المهم (الشراء) بيشد العين.'],
-    ['<b>Squint test:</b> with good contrast, the important parts still stand out when blurry.', '<b>اختبار التغميض:</b> مع تباين كويس، الأجزاء المهمة بتفضل باينة حتى والصورة مش واضحة.'],
-    ['If <b>everything</b> is big and loud, <b>nothing</b> stands out.', 'لو <b>كل حاجة</b> كبيرة وصارخة، <b>مفيش</b> حاجة هتبان.']
-  ];
+  const pts = bookPoints('c');
   learnShell('c', {
     url: 'techshop.example/robot-kit', next: '#r', nextLabel: 'Next: R · Repetition →', points: pts,
     controls: `
@@ -535,9 +563,9 @@ function screenC() {
   }
   function check() {
     if (st.shout) return;
-    if (st.size >= 28) light(0);
-    if (st.bold) light(1);
-    if (st.accent) light(2);
+    if (st.size >= 28 && st.bold) light(0);
+    if (st.accent) light(1);
+    
     if (st.size >= 28 && st.bold && st.accent) setTip('✅ <b>Clear priority:</b> 1) the product name, 2) the Buy button, 3) the details. Now try the 👀 Squint test!', 'الأولوية بقت واضحة: الأول اسم المنتج، بعدين زرار الشراء، بعدين التفاصيل. جرّب اختبار التغميض!', 'good');
     else if (st.size >= 28) setTip('👍 The heading is bigger. Now make it <b>bold</b> and give the Buy button an <b>accent color</b>.', 'العنوان كبر. خليه عريض، وادّي زرار الشراء لون مميّز.', '');
     else if (st.accent) setTip('🛒 The Buy button pops out now! Make the heading bigger too.', 'زرار الشراء بقى باين! كبّر العنوان كمان.', '');
@@ -549,7 +577,7 @@ function screenC() {
     const v = b.dataset.pre;
     if (v === 'none') Object.assign(st, { size: 16, bold: false, accent: false, shout: false });
     if (v === 'good') Object.assign(st, { size: 36, bold: true, accent: true, shout: false });
-    if (v === 'shout') { st.shout = true; light(4); setTip('📢 <b>Everything shouts</b>, so nothing is important anymore! Contrast means only the <b>important</b> things are different.', 'كل حاجة بتزعّق، فمفيش حاجة بقت مهمة! التباين معناه إن الحاجات المهمة بس هي اللي تبان مختلفة.', 'warn'); }
+    if (v === 'shout') { st.shout = true; setTip('📢 <b>Everything shouts</b>, so nothing is important anymore! Contrast means only the <b>important</b> things are different.', 'كل حاجة بتزعّق، فمفيش حاجة بقت مهمة! التباين معناه إن الحاجات المهمة بس هي اللي تبان مختلفة.', 'warn'); }
     render(); if (v !== 'shout') { check(); if (v === 'none') setTip('😐 No contrast: everything is the same size and color.', 'مفيش تباين: كل حاجة نفس الحجم ونفس اللون.', 'warn'); }
   });
   let sqT = null;
@@ -559,7 +587,7 @@ function screenC() {
     const good = !st.shout && st.size >= 28 && st.bold && st.accent;
     msg.innerHTML = good ? '👀 Even blurry, you can see the title and the Buy button!' + AR('حتى والصورة مش واضحة، العنوان وزرار الشراء باينين!', 'c') : '👀 Blurry… can you find what is important?' + AR('الصورة مش واضحة… تقدر تلاقي الحاجة المهمة؟', 'c');
     clearTimeout(sqT);
-    sqT = setTimeout(() => { pg.classList.remove('blur'); msg.remove(); if (good) light(3); }, 2600);
+    sqT = setTimeout(() => { pg.classList.remove('blur'); msg.remove(); if (good) light(2); }, 2600);
   };
   onCleanup(() => clearTimeout(sqT));
   render();
@@ -581,13 +609,7 @@ const R_MESSY = {
 };
 function screenR() {
   const st = { head: false, bul: false, btn: false, nav: false, page: 0, seen: new Set([0]) };
-  const pts = [
-    ['Use the <b>same color, size and font</b> for headings on every page.', 'نستخدم <b>نفس اللون والحجم والخط</b> للعناوين في كل صفحة.'],
-    ['<b>Match the bullet icons</b>, so every list looks like it belongs together.', 'نخلّي <b>أيقونات النقاط واحدة</b>، فكل القوائم تبان من نفس العيلة.'],
-    ['Buttons that look the same are easy to recognize as buttons.', 'لما الأزرار شكلها واحد، بنعرفها بسهولة إنها أزرار.'],
-    ['Keep the <b>menu in the same place</b>, so users navigate without getting lost.', 'نخلّي <b>القائمة في نفس المكان</b>، فالمستخدم يتنقّل من غير ما يتوه.'],
-    ['Repetition makes the whole site feel like <b>one consistent design</b>.', 'التكرار بيخلّي الموقع كله يبان <b>تصميم واحد متناسق</b>.']
-  ];
+  const pts = bookPoints('r');
   learnShell('r', {
     url: 'codekids.example', next: '#a', nextLabel: 'Next: A · Alignment →', points: pts,
     controls: `
@@ -623,11 +645,11 @@ function screenR() {
   function check() {
     if (st.head && visitedSince.head && visitedSince.head.size >= 2) light(0);
     if (st.bul) light(1);
-    if (st.btn) light(2);
-    if (st.nav && visitedSince.nav && visitedSince.nav.size >= 2) light(3);
+    
+    
     const all = st.head && st.bul && st.btn && st.nav;
     if (all && st.seen.size === 3) {
-      light(4);
+      light(2);
       setTip('✅ Every page now repeats the same heading, bullets, button and menu. It feels like <b>one</b> website!', 'كل صفحة بقت بتكرّر نفس العنوان والنقاط والزرار والقائمة. بقى موقع واحد!', 'good');
     } else if (st.head || st.bul || st.btn || st.nav) setTip('👍 Better! Switch pages to see the repeated style. Turn on the other switches too.', 'أحسن! اتنقّل بين الصفحات وشوف الشكل المتكرر، وشغّل باقي المفاتيح.', '');
     else if (st.seen.size >= 2) setTip('😵 Every page has a different heading, different bullets, different buttons, and the menu moves! Easy to get lost.', 'كل صفحة ليها عنوان مختلف ونقاط مختلفة وأزرار مختلفة، والقائمة بتتنقّل! سهل تتوه.', 'warn');
@@ -655,13 +677,7 @@ const A_MESSY = [
 ];
 function screenA() {
   const st = { mode: 'messy', guides: false, seenModes: new Set(['messy']) };
-  const pts = [
-    ['When every element starts somewhere different, the page looks <b>messy</b>.', 'لما كل عنصر يبدأ من مكان مختلف، الصفحة بتبان <b>ملخبطة</b>.'],
-    ['<b>Align the left edges</b> of text and images precisely: one strong line.', 'نظبط <b>الحافة الشمال</b> للكلام والصور بالظبط: خط واحد قوي.'],
-    ['Pick <b>one rule</b>: all left, or all center.', 'نختار <b>قاعدة واحدة</b>: كله شمال، أو كله في النص.'],
-    ['<b>Mixing</b> center and left alignment breaks the order.', '<b>الخلط</b> بين النص والشمال بيبوّظ النظام.'],
-    ['Alignment gives <b>order to the entire screen</b>, even without boxes or lines.', 'المحاذاة بتدّي <b>نظام للشاشة كلها</b>، حتى من غير صناديق أو خطوط.']
-  ];
+  const pts = bookPoints('a');
   learnShell('a', {
     url: 'robotics-club.example/join', next: '#p', nextLabel: 'Next: P · Proximity →', points: pts,
     controls: `
@@ -710,11 +726,11 @@ function screenA() {
     clearTimeout(gT); drawGuides(); gT = setTimeout(() => { const n = drawGuides(); check(n); }, 500);
   }
   function check(n) {
-    if (st.mode === 'messy' && st.guides) { light(0); setTip(`📏 <b>${n} different edges!</b> The eye jumps around and nothing lines up. Now try <b>Left aligned</b>.`, `فيه ${n} حواف مختلفة! العين بتتنطّط ومفيش حاجة على خط واحد. جرّب المحاذاة على الشمال.`, 'warn'); }
-    if (st.mode === 'left') { if (st.guides) light(1); setTip('✅ <b>Left aligned:</b> every element starts on the same line. Calm and easy to read.' + (st.guides ? '' : ' Turn on guide lines to see it.'), 'كل العناصر بتبدأ من نفس الخط. هادية وسهلة في القراية.' + (st.guides ? '' : ' شغّل خطوط المحاذاة عشان تشوفها.'), 'good'); }
-    if (st.mode === 'center') { light(2); setTip('✅ <b>Center aligned</b> also works, because <b>everything</b> follows the same rule.', 'المحاذاة في النص بتنفع برضه، لأن كل حاجة ماشية على نفس القاعدة.', 'good'); }
-    if (st.mode === 'mixed') { light(3); setTip('🔀 <b>Mixed:</b> some centered, some left. Even with no random gaps, it already looks messy!', 'شوية في النص وشوية شمال. حتى من غير مسافات عشوائية، شكلها ملخبط!', 'warn'); }
-    if (st.seenModes.has('messy') && (st.seenModes.has('left') || st.seenModes.has('center')) && st.guides && (st.mode === 'left' || st.mode === 'center')) light(4);
+    if (st.mode === 'messy' && st.guides) { setTip(`📏 <b>${n} different edges!</b> The eye jumps around and nothing lines up. Now try <b>Left aligned</b>.`, `فيه ${n} حواف مختلفة! العين بتتنطّط ومفيش حاجة على خط واحد. جرّب المحاذاة على الشمال.`, 'warn'); }
+    if (st.mode === 'left') { if (st.guides) light(0); setTip('✅ <b>Left aligned:</b> every element starts on the same line. Calm and easy to read.' + (st.guides ? '' : ' Turn on guide lines to see it.'), 'كل العناصر بتبدأ من نفس الخط. هادية وسهلة في القراية.' + (st.guides ? '' : ' شغّل خطوط المحاذاة عشان تشوفها.'), 'good'); }
+    if (st.mode === 'center') { light(1); setTip('✅ <b>Center aligned</b> also works, because <b>everything</b> follows the same rule.', 'المحاذاة في النص بتنفع برضه، لأن كل حاجة ماشية على نفس القاعدة.', 'good'); }
+    if (st.mode === 'mixed') { setTip('🔀 <b>Mixed:</b> some centered, some left. Even with no random gaps, it already looks messy!', 'شوية في النص وشوية شمال. حتى من غير مسافات عشوائية، شكلها ملخبط!', 'warn'); }
+    if (st.seenModes.has('messy') && (st.seenModes.has('left') || st.seenModes.has('center')) && st.guides && (st.mode === 'left' || st.mode === 'center')) light(2);
   }
   $$('#aMode button').forEach(b => b.onclick = () => { st.mode = b.dataset.m; st.seenModes.add(st.mode); render(); });
   $('#aGuides').onclick = () => { st.guides = !st.guides; render(); };
@@ -729,13 +745,7 @@ function screenA() {
 const PRODUCTS = [['🤖', 'Robot Kit', '$49'], ['🚁', 'Mini Drone', '$65'], ['🎧', 'Headphones', '$25'], ['⌨️', 'Keyboard', '$30'], ['🖱️', 'Mouse', '$12'], ['🔋', 'Power Bank', '$18']];
 function screenP() {
   const st = { ig: 34, og: 6, box: false, touched: false };
-  const pts = [
-    ['With wrong spacing, you can\'t tell <b>which price belongs to which product</b>.', 'لو المسافات غلط، مش هتعرف <b>أنهي سعر تبع أنهي منتج</b>.'],
-    ['<b>Group</b> each product\'s image, name and price close together.', 'نجمّع صورة كل منتج واسمه وسعره <b>قريبين من بعض</b>.'],
-    ['Leave <b>bigger spacing (margins) between items</b> than inside a group.', 'نسيب <b>مسافة بين العناصر</b> أكبر من المسافة جوه المجموعة.'],
-    ['Related things close together are seen as <b>one group at a glance</b>.', 'الحاجات اللي ليها علاقة ببعض لما تبقى قريبة، بتتشاف <b>مجموعة واحدة من أول نظرة</b>.'],
-    ['Spacing alone groups things: no boxes or lines needed.', 'المسافة لوحدها بتجمّع الحاجات، من غير صناديق ولا خطوط.']
-  ];
+  const pts = bookPoints('p');
   learnShell('p', {
     url: 'techshop.example/deals', next: '#quiz', nextLabel: '🎯 Start the quiz →', points: pts,
     controls: `
@@ -761,10 +771,10 @@ function screenP() {
   }
   function check() {
     if (!st.touched) return;
-    if (st.ig >= st.og) { light(0); setTip('😵 The space inside a product is as big as the space between products, so the price looks like it belongs to the <b>next</b> picture!', 'المسافة جوه المنتج قد المسافة بين المنتجات، فالسعر يبان كأنه تبع الصورة اللي <b>بعده</b>!', 'warn'); }
-    if (st.ig <= 12) light(1);
-    if (st.og >= 30) light(2);
-    if (grouped()) { if (!st.box) light(4); setTip('✅ <b>Grouped:</b> image, name and price sit close together, with clear margins between products.' + (st.box ? '' : ' No boxes needed!'), 'الصورة والاسم والسعر قريبين من بعض، وفيه مسافة واضحة بين المنتجات.' + (st.box ? '' : ' ومن غير صناديق كمان!'), 'good'); }
+    if (st.ig >= st.og) { setTip('😵 The space inside a product is as big as the space between products, so the price looks like it belongs to the <b>next</b> picture!', 'المسافة جوه المنتج قد المسافة بين المنتجات، فالسعر يبان كأنه تبع الصورة اللي <b>بعده</b>!', 'warn'); }
+    if (st.ig <= 12) light(0);
+    if (st.og >= 30) light(1);
+    if (grouped()) { setTip('✅ <b>Grouped:</b> image, name and price sit close together, with clear margins between products.' + (st.box ? '' : ' No boxes needed!'), 'الصورة والاسم والسعر قريبين من بعض، وفيه مسافة واضحة بين المنتجات.' + (st.box ? '' : ' ومن غير صناديق كمان!'), 'good'); }
     else if (st.ig < st.og) setTip('🙂 Getting better. Make the inside space even <b>smaller</b> and the space between products <b>bigger</b>.', 'بيتحسّن. صغّر المسافة جوه المنتج أكتر، وكبّر المسافة بين المنتجات.', '');
   }
   $('#pIg').oninput = e => { st.ig = +e.target.value; st.touched = true; render(); check(); };
@@ -776,8 +786,8 @@ function screenP() {
     const d = $('.prod[data-i="1"]'); $$('.prod').forEach(p => p.classList.remove('hl')); d.classList.add('hl');
     clearTimeout(hlT); hlT = setTimeout(() => d.classList.remove('hl'), 2500);
     st.touched = true;
-    if (grouped()) setTip('✅ Easy: the Drone\'s price <b>$65</b> is right under its name.', 'سهلة: سعر الدرون $65 تحت اسمه على طول.', 'good');
-    else { light(0); setTip('🤔 Is the Drone <b>$65</b>, or is that the price of the keyboard under it? Hard to tell!', 'الدرون بـ $65 ولا ده سعر الكيبورد اللي تحته؟ صعب تعرف!', 'warn'); }
+    if (grouped()) { light(2); setTip('✅ Easy: the Drone\'s price <b>$65</b> is right under its name.', 'سهلة: سعر الدرون $65 تحت اسمه على طول.', 'good'); }
+    else { setTip('🤔 Is the Drone <b>$65</b>, or is that the price of the keyboard under it? Hard to tell!', 'الدرون بـ $65 ولا ده سعر الكيبورد اللي تحته؟ صعب تعرف!', 'warn'); }
   };
   let glT = null;
   $('#pGlance').onclick = () => {
@@ -790,7 +800,7 @@ function screenP() {
         $$('button', ov).forEach(b => b.onclick = () => {
           const ok = b.dataset.n === '6';
           ov.innerHTML = (ok ? '✅ Yes, 6 products!' : '❌ It was 6 products.') + (grouped() ? AR('لما المنتجات متجمّعة، بتعدّها بسرعة من أول نظرة.', 'c') : AR('لما المسافات غلط، صعب تشوف كل منتج كمجموعة واحدة. جرّب تاني بعد ما تجمّعهم.', 'c'));
-          if (grouped()) light(3);
+          if (grouped()) light(2);
           setTimeout(() => ov.remove(), 2200);
         });
       }, 1000);
@@ -821,15 +831,9 @@ const TF = { options: ['○ True<span class="ar c">صح</span>', '× False<span 
 const visQ = (p, prompt, ar, good, bad, ex, arEx) => ({ tag: PR[p].name + ' · ' + PR[p].ar, k: PR[p].k, prompt, ar, options: [`${TH[good]()}<span>Design 1</span>`, `${TH[bad]()}<span>Design 2</span>`], answer: 0, cols: 2, vis: true, explain: ex, arEx });
 function quizQuestions() {
   const which = [
-    ['Make headings large and bold', 'نخلّي العناوين كبيرة وعريضة', 'c'],
-    ['Use an accent color for the Buy button', 'نستخدم لون مميّز لزرار الشراء', 'c'],
-    ['Use the same heading color, size and font on every page', 'نفس لون وحجم وخط العناوين في كل صفحة', 'r'],
-    ['Match the design of bullet point icons', 'نخلّي أيقونات النقاط شكلها واحد', 'r'],
-    ['Align the left edges of text and images precisely', 'نظبط الحافة الشمال للكلام والصور بالظبط', 'a'],
-    ['Choose one rule: center or left alignment', 'نختار قاعدة واحدة: في النص أو على الشمال', 'a'],
-    ['Group product images, names and prices together', 'نجمّع صورة المنتج واسمه وسعره مع بعض', 'p'],
-    ['Leave spacing (margins) between items', 'نسيب مسافات بين العناصر', 'p']
-  ].map(([en, ar, p]) => ({ tag: 'Which principle? · أنهي مبدأ؟', prompt: en, ar, ...LET, answer: ORDER.indexOf(p), explain: `This is <b>${PR[p].name}</b>.`, arEx: `ده مبدأ ${PR[p].ar}.` }));
+    ...ORDER.flatMap(p => PR[p].tech.map(t => [t[0], t[1], p])),
+    ...ORDER.map(p => ['<span style="font-weight:600">Purpose:</span> ' + PR[p].desc, 'الغرض: ' + PR[p].descAr, p])
+  ].map(([en, ar, p]) => ({ tag: 'Which principle? · أي مبدأ؟', prompt: en, ar, ...LET, answer: ORDER.indexOf(p), explain: `This is <b>${PR[p].name}</b>: ${PR[p].desc}.`, arEx: `هذا مبدأ ${PR[p].ar}: ${PR[p].descAr}.` }));
   const vis = [
     visQ('c', 'Which page shows the most important things clearly?', 'أنهي صفحة بتوضّح أهم الحاجات أحسن؟', 'cGood', 'cBad', 'Design 1 has a big bold heading and an accent Buy button.', 'تصميم 1 فيه عنوان كبير وعريض، وزرار شراء بلون مميّز.'),
     visQ('r', 'Which website feels consistent from page to page?', 'أنهي موقع متناسق من صفحة للتانية؟', 'rGood', 'rBad', 'Design 1 repeats the same headings, bullets and buttons.', 'تصميم 1 بيكرّر نفس العناوين والنقاط والأزرار.'),
@@ -841,10 +845,10 @@ function quizQuestions() {
     { tag: 'True or false? · صح ولا غلط؟', prompt: '“Repetition helps users navigate a website without getting lost.”', ar: '“التكرار بيساعد المستخدم يتنقّل في الموقع من غير ما يتوه.”', ...TF, answer: 0, explain: 'Same menu, headings and buttons everywhere = easy to navigate.', arEx: 'نفس القائمة والعناوين والأزرار في كل مكان، فالتنقّل بيبقى سهل.' },
     { tag: 'True or false? · صح ولا غلط؟', prompt: '“Center alignment is always wrong.”', ar: '“المحاذاة في النص دايمًا غلط.”', ...TF, answer: 1, explain: 'Center is fine if you use it consistently. Mixing is the problem.', arEx: 'المحاذاة في النص تنفع لو ثابتة. المشكلة في الخلط.' },
     { tag: 'CRAP', prompt: 'What do the letters <b>C R A P</b> stand for?', ar: 'الحروف C R A P اختصار لإيه؟', options: ['Contrast · Repetition · Alignment · Proximity', 'Color · Rhythm · Animation · Pictures', 'Center · Right · Above · Position', 'Code · Run · Apply · Publish'], answer: 0, explain: 'Contrast, Repetition, Alignment, Proximity.', arEx: 'التباين، التكرار، المحاذاة، التقارب.' },
-    { tag: 'Proximity · التقارب', prompt: 'Why do we put related information close together?', ar: 'ليه بنحط المعلومات اللي ليها علاقة ببعض قريبة من بعض؟', options: ['So it is seen as one group at a glance', 'To make the page longer', 'To use more colors', 'So search engines find it'], answer: 0, explain: 'Closeness = belonging together.', arEx: 'القُرب معناه إنهم مجموعة واحدة.' }
+    { tag: 'Proximity · التقارب', prompt: 'Why do we put related information close together?', ar: 'ليه بنحط المعلومات اللي ليها علاقة ببعض قريبة من بعض؟', options: ['So that it can be perceived as a single group at a glance', 'To make the page longer', 'To use more colors', 'So search engines find it'], answer: 0, explain: 'Place related information close together so that it can be perceived as a single group at a glance.', arEx: 'وضع المعلومات المرتبطة قريبة من بعضها حتى تُدرك كمجموعة واحدة من أول نظرة' }
   ];
   // 5 "which principle", all 4 visual, 3 extra = 12, mixed in random order
-  return [...shuffle(which).slice(0, 5), ...vis, ...shuffle(more).slice(0, 3)];
+  return [...shuffle(which).slice(0, 6), ...vis, ...shuffle(more).slice(0, 2)];
 }
 const answerKey = q => q.fixed ? q.options[q.answer] : null;
 function arrange(qs) {
@@ -884,7 +888,7 @@ function screenQuiz() {
       if (ok) b.classList.add('right'); else { b.classList.add('wrong'); $(`.opt[data-k="${q.answer}"]`, qz).classList.add('right'); mistakes++; }
       results[i] = ok;
       const f = $('#qf'); f.hidden = false; f.className = 'qfeed' + (ok ? '' : ' bad');
-      f.innerHTML = `<b>${ok ? '✓ Correct!' : '✗ Not quite.'}</b> ${q.explain || ''}${AR((ok ? 'إجابة صحيحة! ' : 'مش بالظبط. ') + (q.arEx || ''))}`;
+      f.innerHTML = `<b>${ok ? '✓ Correct!' : '✗ Not quite.'}</b> ${q.explain || ''}${AR((ok ? 'إجابة صحيحة! ' : 'إجابة غير صحيحة. ') + (q.arEx || ''))}`;
       const n = $('#qn'); n.hidden = false; const nb = $('button', n); nb.onclick = () => { i++; show(); }; nb.focus({ preventScroll: true });
     });
   }
@@ -912,8 +916,10 @@ function route() {
   window.scrollTo(0, 0);
 }
 window.addEventListener('hashchange', route);
+let presentOn = Store.get('present', false);
 function fitStage() {
-  const pres = innerWidth >= 900 && innerWidth / innerHeight > 1.15;
+  const pres = (presentOn || !!document.fullscreenElement) && innerWidth >= 900 && innerWidth / innerHeight > 1.15;
+  $$('[data-present]').forEach(b => { b.classList.toggle('on', pres); b.textContent = pres ? '📽️ Exit present' : '📽️ Present'; });
   document.documentElement.classList.toggle('pres', pres);
   app.style.transform = pres ? `translate(-50%, -50%) scale(${Math.min(innerWidth / 1920, innerHeight / 1080)})` : '';
 }
