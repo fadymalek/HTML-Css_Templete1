@@ -175,7 +175,8 @@ i.sel{color:var(--c-sel)} i.pr{color:var(--c-pr)} i.n{color:var(--c-n)} i.s{colo
 .tbl{border-radius:20px;overflow:hidden;border:1.5px solid var(--line);background:var(--panel);box-shadow:var(--shadow);display:flex;flex-direction:column}
 .tbl .row{display:grid;grid-template-columns:15em 1.15fr 1.25fr 9.5em;border-top:1.5px solid var(--line)}
 .tbl .row.head{background:var(--head);color:var(--headText);border-top:0;font-family:var(--display);font-weight:700;font-size:.95rem}
-.tbl .row.head > div{padding:12px 18px}
+.tbl .row.head > div{padding:10px 18px}
+.tbl .hd-ar{display:block;font-family:var(--arabic);font-weight:600;font-size:.8em;opacity:.8;direction:rtl;text-align:left}
 .tbl .row > div{padding:14px 18px;display:flex;flex-direction:column;justify-content:center}
 .tbl .row .pc{background:var(--kb)}
 .tbl .row .pc .L{font-size:2.6rem}
@@ -385,20 +386,20 @@ const themeBtnHTML = () => `<button class="btn small ghost themeBtn" data-theme-
 const PR = {
   c: { L: 'C', name: 'Contrast', ar: 'التباين', k: 'var(--C)', kb: 'var(--Cbg)',
     desc: 'Make the priority of information clear and immediately highlight the most important elements',
-    descAr: 'توضيح أولوية المعلومات، وإبراز أهم العناصر على الفور.',
-    tech: [['Make headings large and bold to differentiate them from body text', 'جعل العناوين كبيرة وعريضة لتمييزها عن نص المحتوى.'], ['Use accent colors for important buttons (e.g., purchase)', 'استخدام ألوان مميِّزة للأزرار المهمة (مثل زر الشراء).']] },
+    descAr: 'جعل أولوية المعلومات واضحة وإبراز أهم العناصر فورًا',
+    tech: [['Make headings large and bold to differentiate them from body text', 'اجعل العناوين واضحة مقارنة بالنص'], ['Use accent colors for important buttons (e.g., purchase)', 'استخدم تباينًا واضحًا للأزرار المهمة مع مراعاة سهولة القراءة وعدم الاعتماد على اللون وحده']] },
   r: { L: 'R', name: 'Repetition', ar: 'التكرار', k: 'var(--R)', kb: 'var(--Rbg)',
     desc: 'Repeat specific characteristics so that the whole design has consistency, allowing users to navigate without getting lost',
-    descAr: 'تكرار خصائص محددة ليصبح التصميم كله متناسقًا، مما يتيح للمستخدمين التنقل دون أن يضلّوا الطريق.',
-    tech: [['Standardize the color, size, and font of headings on each page', 'توحيد لون العناوين وحجمها ونوع خطها في كل صفحة.'], ['Match the design of bullet point icons', 'توحيد تصميم أيقونات النقاط.']] },
+    descAr: 'تكرار خصائص معينة لتحقيق الاتساق في التصميم ككل، مما يتيح للمستخدمين التنقل دون تشتت',
+    tech: [['Standardize the color, size, and font of headings on each page', 'وحّد اللون والحجم والخط للعناوين في كل صفحة'], ['Match the design of bullet point icons', 'طابق تصميم أيقونات النقاط']] },
   a: { L: 'A', name: 'Alignment', ar: 'المحاذاة', k: 'var(--A)', kb: 'var(--Abg)',
     desc: 'Align the position of each element to a common baseline, giving order to the entire screen',
-    descAr: 'محاذاة موضع كل عنصر على خط أساس مشترك، مما يمنح الشاشة بأكملها نظامًا.',
-    tech: [['Align the left edges of text and images precisely', 'محاذاة الحواف اليسرى للنصوص والصور بدقة.'], ['Make a consistent rule for whether to use center or left alignment', 'وضع قاعدة ثابتة لاستخدام المحاذاة إما في المنتصف أو إلى اليسار.']] },
+    descAr: 'محاذاة موضع كل عنصر إلى خط أساس مشترك، مما يمنح الشاشة بأكملها نظامًا',
+    tech: [['Align the left edges of text and images precisely', 'حاذِ العناصر حسب اتجاه اللغة وشبكة التصميم؛ ففي العربية يكون اتجاه النص الأساسي من اليمين إلى اليسار'], ['Make a consistent rule for whether to use center or left alignment', 'استخدم قواعد محاذاة متسقة']] },
   p: { L: 'P', name: 'Proximity', ar: 'التقارب', k: 'var(--P)', kb: 'var(--Pbg)',
     desc: 'Place related information close together so that it can be perceived as a single group at a glance',
-    descAr: 'وضع المعلومات المترابطة قريبة من بعضها حتى تُدرَك كمجموعة واحدة من النظرة الأولى.',
-    tech: [['Group product images, names, and prices together', 'تجميع صور المنتجات وأسمائها وأسعارها معًا.'], ['Leave appropriate spacing (margins) between items', 'ترك مسافات (هوامش) مناسبة بين العناصر.']] }
+    descAr: 'وضع المعلومات المرتبطة قريبة من بعضها حتى تُدرك كمجموعة واحدة من أول نظرة',
+    tech: [['Group product images, names, and prices together', 'اجمع صور المنتجات وأسماءها وأسعارها معًا'], ['Leave appropriate spacing (margins) between items', 'اترك مسافات مناسبة (هوامش) بين العناصر']] }
 };
 /* "What we discover" uses the book's own sentences: technique 1, technique 2, then the purpose */
 const bookPoints = p => [PR[p].tech[0], PR[p].tech[1], [PR[p].desc, PR[p].descAr]];
@@ -498,7 +499,7 @@ function screenHome() {
       <div class="top">${themeBtnHTML()}${presentBtnHTML()}<button class="btn small ghost" id="fsBtn" title="Full screen (F)">⛶</button></div>
     </div>
     <div class="tbl">
-      <div class="row head"><div>Principle</div><div>Description (purpose)</div><div>Specific techniques and examples</div><div></div></div>
+      <div class="row head"><div>Principle<span class="hd-ar">المبدأ</span></div><div>Description (purpose)<span class="hd-ar">الوصف (الغرض)</span></div><div>Specific techniques and examples<span class="hd-ar">تقنيات أو أمثلة محددة</span></div><div></div></div>
       ${ORDER.map(p => { const P = PR[p]; const done = Store.get('done-' + p, false); return `<div class="row" style="${kvars(p)}">
         <div class="pc"><span class="L">${P.L}</span><b>${P.name}</b><span class="ar">${P.ar}</span></div>
         <div class="ds">${P.desc}${AR(P.descAr)}</div>
@@ -832,7 +833,7 @@ function quizQuestions() {
   const which = [
     ...ORDER.flatMap(p => PR[p].tech.map(t => [t[0], t[1], p])),
     ...ORDER.map(p => ['<span style="font-weight:600">Purpose:</span> ' + PR[p].desc, 'الغرض: ' + PR[p].descAr, p])
-  ].map(([en, ar, p]) => ({ tag: 'Which principle? · أي مبدأ؟', prompt: en, ar, ...LET, answer: ORDER.indexOf(p), explain: `This is <b>${PR[p].name}</b>: ${PR[p].desc}.`, arEx: `هذا مبدأ ${PR[p].ar}: ${PR[p].descAr}` }));
+  ].map(([en, ar, p]) => ({ tag: 'Which principle? · أي مبدأ؟', prompt: en, ar, ...LET, answer: ORDER.indexOf(p), explain: `This is <b>${PR[p].name}</b>: ${PR[p].desc}.`, arEx: `هذا مبدأ ${PR[p].ar}: ${PR[p].descAr}.` }));
   const vis = [
     visQ('c', 'Which page shows the most important things clearly?', 'أنهي صفحة بتوضّح أهم الحاجات أحسن؟', 'cGood', 'cBad', 'Design 1 has a big bold heading and an accent Buy button.', 'تصميم 1 فيه عنوان كبير وعريض، وزرار شراء بلون مميّز.'),
     visQ('r', 'Which website feels consistent from page to page?', 'أنهي موقع متناسق من صفحة للتانية؟', 'rGood', 'rBad', 'Design 1 repeats the same headings, bullets and buttons.', 'تصميم 1 بيكرّر نفس العناوين والنقاط والأزرار.'),
@@ -844,7 +845,7 @@ function quizQuestions() {
     { tag: 'True or false? · صح ولا غلط؟', prompt: '“Repetition helps users navigate a website without getting lost.”', ar: '“التكرار بيساعد المستخدم يتنقّل في الموقع من غير ما يتوه.”', ...TF, answer: 0, explain: 'Same menu, headings and buttons everywhere = easy to navigate.', arEx: 'نفس القائمة والعناوين والأزرار في كل مكان، فالتنقّل بيبقى سهل.' },
     { tag: 'True or false? · صح ولا غلط؟', prompt: '“Center alignment is always wrong.”', ar: '“المحاذاة في النص دايمًا غلط.”', ...TF, answer: 1, explain: 'Center is fine if you use it consistently. Mixing is the problem.', arEx: 'المحاذاة في النص تنفع لو ثابتة. المشكلة في الخلط.' },
     { tag: 'CRAP', prompt: 'What do the letters <b>C R A P</b> stand for?', ar: 'الحروف C R A P اختصار لإيه؟', options: ['Contrast · Repetition · Alignment · Proximity', 'Color · Rhythm · Animation · Pictures', 'Center · Right · Above · Position', 'Code · Run · Apply · Publish'], answer: 0, explain: 'Contrast, Repetition, Alignment, Proximity.', arEx: 'التباين، التكرار، المحاذاة، التقارب.' },
-    { tag: 'Proximity · التقارب', prompt: 'Why do we put related information close together?', ar: 'ليه بنحط المعلومات اللي ليها علاقة ببعض قريبة من بعض؟', options: ['So that it can be perceived as a single group at a glance', 'To make the page longer', 'To use more colors', 'So search engines find it'], answer: 0, explain: 'Place related information close together so that it can be perceived as a single group at a glance.', arEx: 'وضع المعلومات المترابطة قريبة من بعضها حتى تُدرَك كمجموعة واحدة من النظرة الأولى.' }
+    { tag: 'Proximity · التقارب', prompt: 'Why do we put related information close together?', ar: 'ليه بنحط المعلومات اللي ليها علاقة ببعض قريبة من بعض؟', options: ['So that it can be perceived as a single group at a glance', 'To make the page longer', 'To use more colors', 'So search engines find it'], answer: 0, explain: 'Place related information close together so that it can be perceived as a single group at a glance.', arEx: 'وضع المعلومات المرتبطة قريبة من بعضها حتى تُدرك كمجموعة واحدة من أول نظرة' }
   ];
   // 5 "which principle", all 4 visual, 3 extra = 12, mixed in random order
   return [...shuffle(which).slice(0, 6), ...vis, ...shuffle(more).slice(0, 2)];
