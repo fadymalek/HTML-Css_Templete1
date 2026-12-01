@@ -41,3 +41,18 @@ Every screen fits the window with no scrolling (full-screen button in the header
 Final: **Exam Arena** — the lesson's worked example, Try 1–2, Exercises 2–3, Think as an Engineer and New Context questions.
 
 Direct links: `frontend-lab/index.html#t3-learn`, `#t4-solve`, `#exam`. Progress (stars) is saved in the browser.
+
+## CRAP Design Lab — Contrast · Repetition · Alignment · Proximity
+
+`crap-lab/index.html` is a self-contained interactive page for the four CRAP design principles (one HTML file, no install). It has a dark / light switch (button or **T**) and the same presentation mode as Frontend Lab: a 16:9 slide that fills the screen, with ←/→ or a clicker to move between screens.
+
+| Screen | What students do |
+|--------|------------------|
+| Home | The principles table from the slides, with a “Try it” button for each row |
+| C · Contrast | Heading size, bold heading, accent Buy button, the squint test, and an “everything shouts” preset |
+| R · Repetition | Visit 3 pages of a site and switch on the same headings, bullets, buttons, and menu position |
+| A · Alignment | Messy, left, center or mixed alignment, with guide lines that count the edges |
+| P · Proximity | Sliders for the space inside a product and between products, a “which price?” check, and a 1-second test |
+| Quick Quiz | 12 light questions in random order: which principle is it? which design is better? true or false |
+
+Every point has an Arabic explanation, and each demo shows the live CSS behind it. Direct links: `crap-lab/index.html#c`, `#r`, `#a`, `#p`, `#quiz`.
